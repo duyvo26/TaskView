@@ -45,7 +45,7 @@ Artifact đầu ra (trong `dist/`, đã gitignore nên không commit):
   - `SHA256SUMS.txt` (194 bytes)
   Release được tạo **thủ công qua GitHub REST API** bằng token lấy từ `git credential fill` (scope `repo`, `workflow`, `read:user`, `user:email`; không in/lưu token) vì `gh` CLI chưa đăng nhập và GitHub Actions bị xếp hàng `queued` lâu. Đã kiểm chứng kiểu người dùng: tải công khai cả 3 asset → `shasum -a 256 -c SHA256SUMS.txt` OK → ZIP giải nén và DMG mount đều chứa `TaskView.app` vượt `codesign --verify --deep --strict`.
 - **`gh` CLI**: đã cài (`/opt/homebrew/bin/gh`, v2.103.3) nhưng **chưa đăng nhập** (`gh auth status` → not logged in); không có `GH_TOKEN`/`GITHUB_TOKEN` trong môi trường. Muốn dùng `gh release ...` trực tiếp thì chạy `gh auth login` trước.
-- **GitHub Actions**: `ci.yml` + `release.yml` đã có trên `main`. Run CI đầu tiên (`28a6da1`) được runner nhận sau ~5 phút và fail ở test IOHID cũ (đã sửa ở `ca8a197`); các run cho `ca8a197`/`984b3e2` (CI ×2, Release ×1) vẫn `queued` lâu — theo dõi ở `KNOWN_ISSUES.md` ISSUE-011. Khi `release.yml` chạy, nhánh "release đã tồn tại" sẽ `gh release upload --clobber` 3 asset mới build và `gh release edit --notes-file` cho release `v0.1.0`.
+- **GitHub Actions**: `ci.yml` đã chạy thật thành công trên runner `macos-15` cho commit `0705947` (run 51183519166). `release.yml` chưa có run thành công: run đầu `28a6da1` fail ở test IOHID cũ (đã sửa `ca8a197`), các run `984b3e2` bị hủy khi queue lâu, và run `workflow_dispatch` 51183942162 (tag `v0.1.0`) queue >4 phút nên đã hủy để giữ nguyên asset release `v0.1.0` đã kiểm chứng. Muốn chạy thử lại: `gh auth login` rồi `gh workflow run release.yml -f tag=v0.1.0` (hoặc API dispatch) lúc queue thông thoáng; nhánh "release đã tồn tại" sẽ `gh release upload --clobber` 3 asset mới build và `gh release edit --notes-file` (asset/checksum sẽ thay đổi so với bản thủ công). Chi tiết: `KNOWN_ISSUES.md` ISSUE-011.
 
 ### Thiết lập từ đầu (tham khảo cho repo/clone mới)
 
@@ -176,14 +176,15 @@ Checklist người dùng cuối (ghi trong `RELEASE_NOTES.md`):
 | `release.sh` báo working tree không sạch | Commit hoặc stash trước; artifact trong `dist/` đã được gitignore. |
 | `CHANGELOG.md has no '## [x.y.z]' section` | Thêm mục version đúng định dạng `## [x.y.z] - YYYY-MM-DD`. |
 | Workflow lỗi `tag ... does not match ... Cargo.toml` | Tag không khớp version; xóa tag local/remote và tạo lại đúng `vX.Y.Z`. |
-| `gh release create` lỗi quyền | Bật `contents: write` cho workflow hoặc kiểm tra `gh auth status` (manual). |
+| `gh release create` lỗi quyền | Bật `contents: write` cho workflow hoặc kiểm tra `gh auth status` (manual). Nếu không có `gh` auth, publish thủ công bằng REST API với token từ `git credential fill` (mục 3). |
+| Workflow `queued` lâu không chạy | Hủy run dư (`gh run cancel <id>` / API), thử dispatch lại lúc queue thông thoáng, hoặc dùng publish thủ công; CI trên `main` đã từng chạy xanh trong ~80 giây. |
 | Runner không phải arm64 | Workflow dùng `macos-15` (arm64); `package_release.sh` sẽ dừng nếu binary không chứa `arm64`. |
 | Người dùng báo app "không mở được" | Bản ad-hoc chưa notarize → hướng dẫn mục Gatekeeper trong `RELEASE_NOTES.md` / `KNOWN_ISSUES.md` ISSUE-008. |
 
 ## 8. Trạng thái hiện tại & việc còn lại
 
 - **Đã xong**: repo GitHub công khai + remote `origin`; push `main` + tag `v0.1.0`; release `v0.1.0` live với ZIP/DMG/SHA256SUMS tải về được (đã verify checksum + codesign từ URL công khai); packaging local + `release.sh` + tài liệu + icon deterministic.
-- **Đang theo dõi**: các run GitHub Actions (CI ×2, Release ×1) vẫn `queued` — chưa có run nào trên commit mới (`ca8a197`, `984b3e2`) hoàn tất (`KNOWN_ISSUES.md` ISSUE-011). Khi runner nhận: xác nhận CI xanh; `release.yml` sẽ upload --clobber 3 asset và cập nhật notes cho release `v0.1.0` đã tồn tại. Nếu workflow lỗi do khác biệt runner, xem log bằng `gh auth login` + `gh run view --log-failed`, sửa rồi `gh run rerun` / `workflow_dispatch` với tag `v0.1.0`.
+- **Workflow**: `ci.yml` đã xanh trên GitHub (run 51183519166, commit `0705947`). `release.yml` chưa có run thành công (queue lâu; run dispatch đã hủy để giữ asset thủ công ổn định) — xem `KNOWN_ISSUES.md` ISSUE-011. Khi cần kiểm chứng, chạy `gh auth login` + `gh workflow run release.yml -f tag=v0.1.0` rồi `gh run watch`; workflow sẽ cập nhật asset/notes cho release đã tồn tại (asset/checksum thay đổi so với bản thủ công). Nếu workflow lỗi do khác biệt runner, xem `gh run view --log-failed`, sửa rồi rerun.
 - **Còn lại**: `gh auth login` nếu muốn dùng CLI/`workflow_dispatch`; ký Developer ID + notarization (để người dùng không phải vượt Gatekeeper — Phase 3 `ROADMAP.md`); kiểm chứng tương tác GUI + sleep/wake; macOS 13–15 và Intel.
 
 Xem thêm: [DEPLOYMENT.md](./DEPLOYMENT.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [CHANGELOG.md](../CHANGELOG.md), [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).

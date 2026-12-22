@@ -582,9 +582,10 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
 - Acceptance Criteria:
   - [x] YAML hợp lệ (parse bằng Ruby YAML)
   - [x] Các lệnh trong workflow đã chạy tương đương thành công local (fmt/test/bundle/package/verify/gh cú pháp)
-  - [ ] Chạy thật trên GitHub runner `macos-15`: build arm64, tạo/cập nhật release, asset tải được (`UNVERIFIED` — 3 run cho `ca8a197`/`984b3e2` vẫn `queued`; run CI đầu tiên `28a6da1` chạy và fail ở test IOHID cũ, đã sửa ở `ca8a197`)
+  - [x] `ci.yml` chạy thật trên GitHub runner `macos-15` thành công: run 51183519166 (commit `0705947`) — fmt, 29 test, bundle, package, verify, upload artifact
+  - [ ] `release.yml` chạy thật trên GitHub runner: build arm64, tạo/cập nhật release, asset tải được (`UNVERIFIED` — run `workflow_dispatch` 51183942162 cho tag `v0.1.0` queue >4 phút rồi bị hủy để giữ asset thủ công đã kiểm chứng; các run `984b3e2` bị hủy khi queue; chưa có run `release.yml` nào thành công)
 - Dependencies: TASK-091, TASK-092, TASK-095
-- Ghi chú: Release `v0.1.0` hiện đã được publish thủ công qua API (TASK-095), không chờ workflow. Khi runner nhận, kiểm tra `gh run list --workflow release.yml` / API `actions/runs`; nếu `release.yml` chạy, nó sẽ cập nhật asset/notes cho release đã tồn tại. Nếu queue không bao giờ chạy, có thể hủy các run dư và dùng publish thủ công.
+- Ghi chú: Release `v0.1.0` hiện đã được publish thủ công qua API (TASK-095), không chờ workflow. Muốn thử lại `release.yml`, cần `gh auth login` (hoặc token) và chạy `gh workflow run release.yml -f tag=v0.1.0`/API dispatch vào lúc queue thông thoáng; workflow sẽ upload --clobber asset mới build + cập nhật notes cho release đã tồn tại (checksum thay đổi so với bản thủ công). Nếu không cần, có thể xóa workflow này để tránh trùng lặp với publish thủ công.
 
 ### TASK-094 — Tài liệu phát hành + hướng dẫn tải về
 
@@ -611,6 +612,6 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
   - [x] Release `v0.1.0` tồn tại công khai: https://github.com/duyvo26/TaskView/releases/tag/v0.1.0 (`/releases/latest` chuyển hướng đúng)
   - [x] Đủ 3 asset: ZIP 1.578.223 bytes, DMG 1.606.334 bytes, SHA256SUMS.txt 194 bytes
   - [x] Tải công khai cả 3 asset: `shasum -a 256 -c SHA256SUMS.txt` OK; giải nén ZIP + mount DMG đều có `TaskView.app` vượt `codesign --verify --deep --strict`
-  - [ ] Workflow `release.yml` chạy xanh và tự cập nhật release — hiện run vẫn `queued`, theo dõi ở TASK-093
+  - [ ] Workflow `release.yml` chạy xanh và tự cập nhật release — chưa có run thành công (run dispatch 51183942162 bị hủy khi queue >4 phút); theo dõi ở TASK-093
 - Dependencies: TASK-090, TASK-093 (workflow chưa chạy nhưng không còn chặn việc tải về)
 - Ghi chú: Khi `release.yml` chạy, nó sẽ `gh release upload --clobber` 3 asset và `gh release edit --notes-file` cho release đã có (workflow xử lý nhánh release tồn tại).
