@@ -1,0 +1,15 @@
+# Build artifacts
+/target
+/dist
+
+# Scratch / probes
+/_tmp
+
+# macOS
+.DS_Store
+
+# Editors
+*.swp
+*.swo
+.idea/
+.vscode/
