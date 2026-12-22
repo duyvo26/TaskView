@@ -120,4 +120,3 @@
 - Nguyên nhân: Chưa có remote `origin` và chưa đăng nhập GitHub (xem ISSUE-010).
 - Cách tái hiện: Sau khi push `main`/tag, xem `gh run list --workflow release.yml` và `gh run view --log-failed`.
 - Hướng xử lý: Chạy CI/Release lần đầu sau khi publish repo; nếu runner khác biệt, sửa workflow tương ứng (ví dụ pin runner hoặc bỏ bước không cần thiết) rồi chạy lại bằng `gh run rerun` hoặc `workflow_dispatch`.
-

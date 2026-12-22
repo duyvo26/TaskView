@@ -290,10 +290,21 @@ mod tests {
             assert!(mem.total_bytes > 0, "hw.memsize should be available");
             assert!(mem.used_pct() > 0.0);
         }
-        assert!(
-            first.temps.is_some(),
-            "IOHID temperature sensors should be available"
-        );
+        // Temperature sensors are optional: GitHub Actions runners and other
+        // Macs may not expose IOHID sensors. The sampler must degrade to
+        // `None` without panicking, so no assertion is made on `first.temps`.
+        let _ = first.temps.is_some();
+    }
+
+    fn wait_for_frames(frames: &StdMutex<usize>, minimum: usize, timeout: Duration) -> bool {
+        let start = Instant::now();
+        while start.elapsed() < timeout {
+            if *frames.lock().unwrap() >= minimum {
+                return true;
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+        *frames.lock().unwrap() >= minimum
     }
 
     #[test]
@@ -310,15 +321,19 @@ mod tests {
                 *sink.lock().unwrap() += 1;
             }),
         );
-        thread::sleep(Duration::from_millis(350));
-        handle.pause();
-        thread::sleep(Duration::from_millis(150));
-        let paused_count = *frames.lock().unwrap();
+
+        // Poll instead of relying on fixed sleeps so slow CI runners cannot make
+        // the test flaky while the sampler thread is starting up.
         assert!(
-            paused_count >= 2,
-            "expected at least two samples, got {paused_count}"
+            wait_for_frames(&frames, 2, Duration::from_secs(10)),
+            "expected at least two samples"
         );
-        thread::sleep(Duration::from_millis(250));
+
+        handle.pause();
+        // Let any in-flight sample finish and the Pause command be processed.
+        thread::sleep(Duration::from_millis(400));
+        let paused_count = *frames.lock().unwrap();
+        thread::sleep(Duration::from_millis(400));
         assert_eq!(
             *frames.lock().unwrap(),
             paused_count,
@@ -326,15 +341,14 @@ mod tests {
         );
 
         handle.resume();
-        thread::sleep(Duration::from_millis(250));
         assert!(
-            *frames.lock().unwrap() > paused_count,
+            wait_for_frames(&frames, paused_count + 1, Duration::from_secs(10)),
             "frames resume after resume()"
         );
 
         handle.stop();
         let stopped_count = *frames.lock().unwrap();
-        thread::sleep(Duration::from_millis(200));
+        thread::sleep(Duration::from_millis(300));
         assert_eq!(
             *frames.lock().unwrap(),
             stopped_count,
