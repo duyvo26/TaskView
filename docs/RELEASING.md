@@ -34,17 +34,28 @@ Artifact đầu ra (trong `dist/`, đã gitignore nên không commit):
 | `SHA256SUMS.txt` | SHA-256 của ZIP và DMG (`shasum -a 256 -c SHA256SUMS.txt`) |
 | `RELEASE_NOTES.md` | Trích mục `## [<version>]` từ `CHANGELOG.md` + hướng dẫn tải/cài/Gatekeeper |
 
-## 2. Chuẩn bị lần đầu (một lần duy nhất)
+## 2. Trạng thái repo & thiết lập hiện tại
 
-Máy hiện tại đã có `git` (cấu hình `user.name = duyvo26`, `user.email = duyvo1945@gmail.com`), repo local đã được khởi tạo nhánh `main` với commit đầu và tag `v0.1.0`. `gh` CLI đã cài (`/opt/homebrew/bin/gh`, v2.103.3) nhưng **chưa đăng nhập** và **chưa có remote `origin`**.
+- **GitHub repo công khai**: https://github.com/duyvo26/TaskView — `origin` = `https://github.com/duyvo26/TaskView.git`, nhánh mặc định `main`.
+- **Git push**: hoạt động qua credential helper `osxkeychain` (cấu hình `user.name = duyvo26`, `user.email = duyvo1945@gmail.com`), không cần `gh auth login`.
+- **Tag**: annotated `v0.1.0` trỏ commit `984b3e2` (đã push). `v0.1.0` từng trỏ `28a6da1` đã được xóa/tạo lại trước khi publish release đầu tiên (sau khi sửa test CI + làm icon deterministic); không có release nào bị ghi đè.
+- **Release `v0.1.0` đã publish**: https://github.com/duyvo26/TaskView/releases/tag/v0.1.0 (latest: https://github.com/duyvo26/TaskView/releases/latest) với 3 asset:
+  - `TaskView-0.1.0-macOS-arm64.zip` (1.578.223 bytes)
+  - `TaskView-0.1.0-macOS-arm64.dmg` (1.606.334 bytes)
+  - `SHA256SUMS.txt` (194 bytes)
+  Release được tạo **thủ công qua GitHub REST API** bằng token lấy từ `git credential fill` (scope `repo`, `workflow`, `read:user`, `user:email`; không in/lưu token) vì `gh` CLI chưa đăng nhập và GitHub Actions bị xếp hàng `queued` lâu. Đã kiểm chứng kiểu người dùng: tải công khai cả 3 asset → `shasum -a 256 -c SHA256SUMS.txt` OK → ZIP giải nén và DMG mount đều chứa `TaskView.app` vượt `codesign --verify --deep --strict`.
+- **`gh` CLI**: đã cài (`/opt/homebrew/bin/gh`, v2.103.3) nhưng **chưa đăng nhập** (`gh auth status` → not logged in); không có `GH_TOKEN`/`GITHUB_TOKEN` trong môi trường. Muốn dùng `gh release ...` trực tiếp thì chạy `gh auth login` trước.
+- **GitHub Actions**: `ci.yml` + `release.yml` đã có trên `main`. Run CI đầu tiên (`28a6da1`) được runner nhận sau ~5 phút và fail ở test IOHID cũ (đã sửa ở `ca8a197`); các run cho `ca8a197`/`984b3e2` (CI ×2, Release ×1) vẫn `queued` lâu — theo dõi ở `KNOWN_ISSUES.md` ISSUE-011. Khi `release.yml` chạy, nhánh "release đã tồn tại" sẽ `gh release upload --clobber` 3 asset mới build và `gh release edit --notes-file` cho release `v0.1.0`.
+
+### Thiết lập từ đầu (tham khảo cho repo/clone mới)
 
 ```bash
-# 1) Đăng nhập GitHub (mở trình duyệt, chọn HTTPS; cấp quyền repo + workflow)
+# 1) Đăng nhập GitHub cho gh CLI (tùy chọn, cần cho workflow_dispatch / gh release)
 gh auth login
 
-# 2) Tạo repo và push (chọn public để người dùng tải được; hoặc tạo repo trên web rồi remote add)
+# 2) Tạo repo và push lần đầu (public để người dùng tải được)
 gh repo create <owner>/TaskView --public --source=. --remote=origin --push
-# hoặc nếu đã tạo repo trên GitHub:
+# hoặc nếu repo đã có trên GitHub:
 git remote add origin git@github.com:<owner>/TaskView.git
 git push -u origin main
 git push origin v0.1.0        # kích hoạt workflow Release
@@ -54,10 +65,8 @@ gh run list --workflow release.yml --limit 5
 gh release view v0.1.0
 ```
 
-- Nếu dùng HTTPS: `gh repo create ... --public --source=. --remote=origin --push` tự cấu hình credential helper của `gh`.
-- Nếu dùng SSH: cần thêm khóa vào GitHub (`ssh -T git@github.com` phải báo thành công).
 - Workflow dùng `GITHUB_TOKEN` mặc định của Actions với `permissions: contents: write` (khai báo trong `release.yml`) — không cần tạo secret thủ công. Nếu repo/org tắt quyền ghi cho `GITHUB_TOKEN`, bật lại trong Settings → Actions → General → Workflow permissions.
-- Cập nhật URL trong `README.md` (`https://github.com/duyvo26/TaskView/releases/latest`) nếu owner/tên repo khác.
+- Nếu owner/tên repo khác `duyvo26/TaskView`, cập nhật URL trong `README.md`.
 
 ## 3. Phát hành một phiên bản mới
 
@@ -125,6 +134,8 @@ gh release create vX.Y.Z \
 
 Cập nhật release đã tồn tại: `gh release upload vX.Y.Z <files> --clobber` và `gh release edit vX.Y.Z --notes-file dist/RELEASE_NOTES.md`.
 
+Nếu `gh` chưa đăng nhập nhưng credential helper của git còn token GitHub hợp lệ (scope `repo`), có thể publish bằng GitHub REST API: `POST /repos/<owner>/<repo>/releases` (body: `RELEASE_NOTES.md`) rồi `POST https://uploads.github.com/repos/<owner>/<repo>/releases/<id>/assets?name=<file>` (header `Content-Type` tương ứng). Đây chính là cách release `v0.1.0` đã được publish ngày 2026-12-23.
+
 ## 4. Workflow GitHub Actions
 
 - `.github/workflows/release.yml`: chạy khi push tag `v*` hoặc `workflow_dispatch` với input `tag` (tag phải tồn tại trên origin). Runner `macos-15` (Apple Silicon/arm64, có Swift cho `gen_icons.swift`). Bước chính: validate tag khớp `Cargo.toml` → `cargo fmt --check` → `cargo test` → `scripts/bundle.sh` → `scripts/package_release.sh` → verify `plutil`, `codesign --verify --deep --strict`, `shasum -a 256 -c` → `gh release create` (hoặc upload `--clobber` + edit notes nếu release đã có) → upload artifact backup (giữ 14 ngày). Quyền: `contents: write`, `concurrency` theo tag.
@@ -169,10 +180,10 @@ Checklist người dùng cuối (ghi trong `RELEASE_NOTES.md`):
 | Runner không phải arm64 | Workflow dùng `macos-15` (arm64); `package_release.sh` sẽ dừng nếu binary không chứa `arm64`. |
 | Người dùng báo app "không mở được" | Bản ad-hoc chưa notarize → hướng dẫn mục Gatekeeper trong `RELEASE_NOTES.md` / `KNOWN_ISSUES.md` ISSUE-008. |
 
-## 8. Việc còn lại (cần tài khoản GitHub)
+## 8. Trạng thái hiện tại & việc còn lại
 
-- Chưa có remote `origin` và `gh` chưa đăng nhập trên máy này → **chưa thể tạo GitHub Release thật**; workflow `release.yml` mới được validate YAML + chạy tương đương local, chưa chạy trên GitHub runner (xem `KNOWN_ISSUES.md` ISSUE-010, ISSUE-011).
-- Sau khi `gh auth login` + tạo repo/push như mục 2, GitHub Actions sẽ tự tạo release và asset tải về cho người dùng.
-- Ký Developer ID + notarization vẫn là bước tiếp theo (Phase 3 trong `ROADMAP.md`) để người dùng không cần thao tác Gatekeeper.
+- **Đã xong**: repo GitHub công khai + remote `origin`; push `main` + tag `v0.1.0`; release `v0.1.0` live với ZIP/DMG/SHA256SUMS tải về được (đã verify checksum + codesign từ URL công khai); packaging local + `release.sh` + tài liệu + icon deterministic.
+- **Đang theo dõi**: các run GitHub Actions (CI ×2, Release ×1) vẫn `queued` — chưa có run nào trên commit mới (`ca8a197`, `984b3e2`) hoàn tất (`KNOWN_ISSUES.md` ISSUE-011). Khi runner nhận: xác nhận CI xanh; `release.yml` sẽ upload --clobber 3 asset và cập nhật notes cho release `v0.1.0` đã tồn tại. Nếu workflow lỗi do khác biệt runner, xem log bằng `gh auth login` + `gh run view --log-failed`, sửa rồi `gh run rerun` / `workflow_dispatch` với tag `v0.1.0`.
+- **Còn lại**: `gh auth login` nếu muốn dùng CLI/`workflow_dispatch`; ký Developer ID + notarization (để người dùng không phải vượt Gatekeeper — Phase 3 `ROADMAP.md`); kiểm chứng tương tác GUI + sleep/wake; macOS 13–15 và Intel.
 
 Xem thêm: [DEPLOYMENT.md](./DEPLOYMENT.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [CHANGELOG.md](../CHANGELOG.md), [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).

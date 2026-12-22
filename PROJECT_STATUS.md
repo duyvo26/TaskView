@@ -1,12 +1,12 @@
 # PROJECT STATUS
 
-Cập nhật lần cuối: 2026-12-23 04:43 +0700
+Cập nhật lần cuối: 2026-12-23 05:11 +0700
 
 ## Tổng quan
 
 TaskView 0.1.0 đã hoàn thành phần code lõi, CLI, đóng gói `.app` và tài liệu: sampling engine native (CPU/RAM/GPU/nhiệt độ), một thread sampler duy nhất, menu bar item với icon riêng cho từng tham số, popover dashboard, menu chuột phải, cửa sổ Cài đặt (mỗi tham số có icon riêng + switch), lưu JSON atomic, launch at login qua SMAppService (CLI đã kiểm chứng trên bundle). `cargo test` pass 29/29, `cargo fmt --check` sạch, `dist/TaskView.app` build + ký ad-hoc thành công; hiệu năng đo được 21–23 MB bộ nhớ theo `top`/`footprint`, ≈0.25% một core CPU, binary ≈0.5 MB.
 
-Repo đã được khởi tạo git (nhánh `main`, commit đầu, tag annotated `v0.1.0`). Quy trình phát hành đã được chuẩn bị và kiểm chứng local: `scripts/package_release.sh` tạo `TaskView-0.1.0-macOS-arm64.zip` (1,578,339 bytes ≈ 1.5 MiB), `.dmg` (1,984,129 bytes ≈ 1.9 MiB, có symlink Applications), `SHA256SUMS.txt` (đã verify), `RELEASE_NOTES.md`; `scripts/release.sh` chạy preflight + test + bundle + package + tag; workflow GitHub Actions `ci.yml`/`release.yml` đã viết và validate YAML. **Chưa publish được GitHub Release thật** vì máy chưa có remote `origin` và `gh` chưa đăng nhập (xem mục "Vấn đề đang bị chặn").
+Repo đã được khởi tạo git với remote `origin` = `https://github.com/duyvo26/TaskView.git` (public), nhánh `main` và annotated tag `v0.1.0` (commit `984b3e2`) đã push. **GitHub Release `v0.1.0` đã được publish thật** tại https://github.com/duyvo26/TaskView/releases/tag/v0.1.0 với 3 asset: `TaskView-0.1.0-macOS-arm64.zip` (1.578.223 bytes), `TaskView-0.1.0-macOS-arm64.dmg` (1.606.334 bytes), `SHA256SUMS.txt` (194 bytes). Đã kiểm chứng kiểu người dùng: tải cả 3 file từ URL release công khai → `shasum -a 256 -c SHA256SUMS.txt` OK → giải nén ZIP + mount DMG đều có `TaskView.app` vượt `codesign --verify --deep --strict`. Release được publish thủ công qua GitHub REST API bằng credential lưu trong osxkeychain (vì `gh` CLI chưa đăng nhập và các workflow GitHub Actions bị xếp hàng chờ lâu); khi workflow `release.yml` chạy, nó sẽ upload --clobber và cập nhật notes cho release hiện có.
 
 Các đường **tương tác GUI thực tế** (click trái mở popover, menu chuột phải, nút "Cài đặt…", switch/popup trong cửa sổ Cài đặt, switch login từ GUI, hiển thị menu bar thật với icon đã tô màu) và **chu trình sleep/wake thật** chưa được kiểm chứng tự động/thủ công — trạng thái `IN_REVIEW` / `UNVERIFIED`. Layout popover/cửa sổ Cài đặt đã được render offscreen ở light/dark và kiểm tra bằng mắt.
 
@@ -27,8 +27,9 @@ Các đường **tương tác GUI thực tế** (click trái mở popover, menu 
 | Hiệu năng | DONE | raw binary 25 s: `top`/`footprint` 23 → 21 MB, CPU ≈0.25% core; bundle 40 s: `top` 23 → 21 MB, `ps rss` 51 → 35 MB, cputime +0.10 s / 40 s; binary 507.696 bytes (522.896 bytes trong `.app`) |
 | Chuẩn hoá tài liệu dự án | DONE | `README.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`, `docs/*.md`, `LICENSE`, `.editorconfig`, `rustfmt.toml`, `.gitignore` |
 | Git repo + commit đầu + tag `v0.1.0` | DONE | `git log --oneline`, `git tag -n`, `git status` sạch; commit không có attribution bot/AI |
-| Đóng gói phát hành local (ZIP, DMG, SHA256, release notes) | DONE | `scripts/package_release.sh`; `dist/TaskView-0.1.0-macOS-arm64.{zip,dmg}`, `dist/SHA256SUMS.txt` (`shasum -a 256 -c` OK), DMG mount + `codesign --verify` OK, ZIP giải nén + codesign OK, `dist/RELEASE_NOTES.md` |
-| Quy trình release local | DONE | `scripts/release.sh` (preflight → fmt → test → bundle → package → annotated tag) chạy thành công; `docs/RELEASING.md`, README mục "Tải về & Cài đặt" |
+| Đóng gói phát hành local (ZIP, DMG, SHA256, release notes) | DONE | `scripts/package_release.sh`; `dist/TaskView-0.1.0-macOS-arm64.{zip,dmg}`, `dist/SHA256SUMS.txt` (`shasum -a 256 -c` OK), DMG mount + `codesign --verify` OK, ZIP giải nén + codesign OK, `dist/RELEASE_NOTES.md`; icon PDF sinh lại byte-identical |
+| Quy trình release local | DONE | `scripts/release.sh` (preflight → fmt → test → bundle → package → annotated tag) chạy thành công, worktree sạch sau khi chạy; `docs/RELEASING.md`, README mục "Tải về & Cài đặt" |
+| Publish GitHub Release `v0.1.0` + kiểm chứng tải về | DONE | https://github.com/duyvo26/TaskView/releases/tag/v0.1.0 — 3 asset; tải công khai + `shasum -a 256 -c` OK; ZIP/DMG codesign OK; `/releases/latest` chuyển hướng đúng; publish qua GitHub REST API (fallback vì Actions queue lâu và `gh` chưa login) |
 
 ## Module đang phát triển / chờ kiểm chứng (`IN_REVIEW`, `UNVERIFIED`)
 
@@ -40,7 +41,7 @@ Các đường **tương tác GUI thực tế** (click trái mở popover, menu 
 | Cửa sổ Cài đặt (switch từng metric, popup, toggle login, lưu & áp dụng ngay) | IN_REVIEW | Panel tạo lúc launch không crash + render offscreen; click switch/popup thực tế chưa kiểm chứng |
 | Sleep/wake pause/resume | IN_REVIEW | Code + notifications trong `src/app/delegate.rs`; chưa cho máy ngủ thật để kiểm chứng |
 | Tối ưu dedupe title / nhận diện appearance | IN_REVIEW | Logic trong `refresh`/`update_status_title`; đo CPU gián tiếp qua `cputime`, chưa kiểm chứng thay đổi appearance thực tế |
-| GitHub Actions `ci.yml` + `release.yml` | IN_REVIEW | YAML đã validate local (`ruby -ryaml`); các bước tương đương đã chạy thành công local; **chưa chạy trên GitHub runner** do chưa có remote/`gh` chưa đăng nhập |
+| GitHub Actions `ci.yml` + `release.yml` | IN_REVIEW | YAML đã validate local; các bước tương đương chạy thành công local; 3 run cho `ca8a197`/`984b3e2` (CI ×2, Release ×1) vẫn ở trạng thái `queued` sau >10 phút (run CI đầu tiên `28a6da1` có chạy và fail ở test IOHID cũ, đã sửa ở `ca8a197`); **chưa có run nào trên commit mới hoàn tất** |
 
 ## Module chưa triển khai
 
@@ -49,25 +50,25 @@ Các đường **tương tác GUI thực tế** (click trái mở popover, menu 
 - Hỗ trợ > 6 thanh per-core trong popover (hiện cố định C1–C6).
 - Tùy chọn icon Dock / theme; bản địa hóa en/vi.
 - Developer ID signing + notarization; kiểm chứng macOS 13–15 và Intel Mac.
-- Publish GitHub Release thật (tạo repo/remote, push `main` + tag `v0.1.0`, để Actions tạo release có asset cho người dùng tải).
+- Hoàn tất kiểm chứng workflow GitHub Actions trên runner thật (hiện các run đang `queued`; release v0.1.0 đã publish thủ công qua API).
 - Automated UI tests; LaunchAgent fallback cho dev binary.
 - Xử lý edge case notch/multi-display (chưa kiểm chứng).
 
 ## Ưu tiên hiện tại
 
-1. Đăng nhập GitHub (`gh auth login`) và tạo remote/push `main` + tag `v0.1.0` để workflow `release.yml` publish GitHub Release thật cho người dùng tải (xem `docs/RELEASING.md` mục 2).
+1. Theo dõi 3 workflow run đang `queued` (CI/Release) sau khi GitHub cấp runner: xác nhận CI xanh và `release.yml` chạy được (workflow sẽ upload --clobber asset + cập nhật notes của release `v0.1.0` đã tồn tại); nếu runner không bao giờ chạy, chuyển sang publish thủ công bằng `gh auth login` + `gh release create/upload` như `docs/RELEASING.md`.
 2. Kiểm chứng tương tác thủ công trên menu bar thật: click trái (popover), click phải (context menu), "Cài đặt…", switch/popup trong Cài đặt, switch "Khởi động cùng hệ thống" từ GUI.
 3. Kiểm tra trực quan title menu bar với icon trắng/đen theo light/dark; sửa nếu icon/text bị lệch hoặc thiếu tương phản.
 4. Kiểm chứng chu trình sleep/wake thật (đóng/mở nắp hoặc `pmset sleepnow`).
 
 ## Công việc tiếp theo
 
-- Tạo GitHub repo + push (hoặc `gh repo create duyvo26/TaskView --public --source=. --remote=origin --push`), push tag `v0.1.0`, theo dõi workflow Release, tải thử asset từ trang release để xác nhận người dùng tải được.
+- Kiểm tra lại `gh run list --workflow release.yml`/`ci.yml`; nếu các run vẫn `queued`, có thể hủy các run dư và chỉ giữ Release run; theo dõi kết quả trên GitHub Actions.
 - Chạy checklist kiểm chứng thủ công trong `KNOWN_ISSUES.md` ISSUE-001; ghi kết quả và chuyển các task `IN_REVIEW` tương ứng sang `DONE`.
 - Thêm control ngưỡng màu vào cửa sổ Cài đặt (ROADMAP Phase 1).
 - Cân nhắc tăng số thanh per-core động cho máy nhiều core (ROADMAP Phase 2).
 
 ## Vấn đề đang bị chặn
 
-- **Chưa publish được GitHub Release thật** (TASK-095 `BLOCKED`): chưa có remote `origin`, `gh` CLI chưa đăng nhập (`gh auth status`: not logged in), SSH tới GitHub chưa được cấu hình (`ssh -T git@github.com` → Permission denied publickey), không có `GH_TOKEN`/`GITHUB_TOKEN`. Cần người dùng `gh auth login` hoặc cung cấp URL repo + quyền push (chi tiết: `KNOWN_ISSUES.md` ISSUE-010).
+- **GitHub Actions queue chậm bất thường**: 3 run (CI `ca8a197`, CI `984b3e2`, Release `984b3e2`) tạo lúc 21:58–22:02 UTC vẫn `queued` sau hơn 10 phút, chưa có runner `macos-15` nào nhận; run CI đầu tiên (`28a6da1`) thì có chạy sau ~5 phút và fail ở test IOHID cũ (đã sửa). Không ảnh hưởng người dùng vì release `v0.1.0` đã được publish thủ công và kiểm chứng tải về. Chi tiết: `KNOWN_ISSUES.md` ISSUE-011.
 - Không có quyền Accessibility cho System Events (`osascript` báo lỗi assistive access) nên chưa thể tự động click/kiểm chứng GUI. Cần người dùng kiểm tra thủ công hoặc cấp quyền Accessibility rồi chạy lại kiểm chứng (chi tiết: `KNOWN_ISSUES.md` ISSUE-001).

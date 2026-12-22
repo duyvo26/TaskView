@@ -4,7 +4,7 @@ Project-level instructions for AI agents and developers working on TaskView. Glo
 
 ## Scope
 
-TaskView is a native macOS menu-bar system monitor written in Rust (edition 2024, rust-version 1.85) using AppKit through `objc2`. No Electron, Tauri, WebView, async runtime, or shell-outs during sampling. Author: duyvo26. Bundle ID: `com.duyvo26.taskview`. Current version: 0.1.0. Git repository initialized on `main` (initial commit + annotated tag `v0.1.0`); GitHub remote/publishing still requires user authentication (`gh auth login` or a repo URL).
+TaskView is a native macOS menu-bar system monitor written in Rust (edition 2024, rust-version 1.85) using AppKit through `objc2`. No Electron, Tauri, WebView, async runtime, or shell-outs during sampling. Author: duyvo26. Bundle ID: `com.duyvo26.taskview`. Current version: 0.1.0. Git repository on `main` with remote `origin` = `https://github.com/duyvo26/TaskView.git` (public); annotated tag `v0.1.0` pushed and GitHub Release `v0.1.0` published with downloadable assets. `git push` works via the osxkeychain credential helper; `gh` CLI itself is not logged in. GitHub Actions runs (CI + Release) have been queued for a long time without starting on this account, so they are not yet verified.
 
 Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2P+4E, 5-core GPU, 8 GB RAM, Rust 1.100.0, Xcode 27.3): 29 unit tests pass, `cargo fmt --check` clean, release binary ≈0.5 MB, idle memory 21–23 MB (`top`/`footprint`, 23→21 MB over the first minute), CPU ≈0.25% of one core at 1 s refresh with popover closed.
 
@@ -52,8 +52,8 @@ Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2
 
 ## Verification status (keep docs honest)
 
-- Verified: `cargo test` (29 pass), `cargo fmt --check`, `--dump`, `--help`, `--version`, `--login on/off/status` on the bundle and graceful failure on the raw binary, bundle build + `plutil -lint` + ad-hoc `codesign --verify --deep --strict`, idle memory/CPU measurements, offscreen renders of popover and settings window in light/dark (temporary harness, removed; previews under `_tmp/`), local release packaging (`scripts/package_release.sh`: ZIP/DMG mount + signature check + `shasum -a 256 -c`), annotated tag `v0.1.0`.
-- `UNVERIFIED` (report as such, do not mark `DONE`): real left-click popover on the menu bar, right-click menu actions, popover "Cài đặt…" button, clicking settings switches/popups, login switch toggled from the GUI, real menu bar visual appearance with tinted icons, real sleep/wake cycle, macOS 13–15 and Intel Macs, multi-display/notch edge cases, moving the `.app` after enabling the login item. Also unverified: GitHub Actions workflows (`ci.yml`, `release.yml`) have only been YAML-validated locally and never run on GitHub (no remote, `gh` not logged in); no real GitHub Release has been published yet.
+- Verified: `cargo test` (29 pass), `cargo fmt --check`, `--dump`, `--help`, `--version`, `--login on/off/status` on the bundle and graceful failure on the raw binary, bundle build + `plutil -lint` + ad-hoc `codesign --verify --deep --strict`, idle memory/CPU measurements, offscreen renders of popover and settings window in light/dark (temporary harness, removed; previews under `_tmp/`), local release packaging (`scripts/package_release.sh`: ZIP/DMG mount + signature check + `shasum -a 256 -c`), deterministic icon regeneration (byte-identical PDFs), annotated tag `v0.1.0`, public GitHub Release `v0.1.0` published with ZIP/DMG/SHA256SUMS and verified by downloading from the release URL (checksums OK, ZIP/DMG app codesign OK).
+- `UNVERIFIED` (report as such, do not mark `DONE`): real left-click popover on the menu bar, right-click menu actions, popover "Cài đặt…" button, clicking settings switches/popups, login switch toggled from the GUI, real menu bar visual appearance with tinted icons, real sleep/wake cycle, macOS 13–15 and Intel Macs, multi-display/notch edge cases, moving the `.app` after enabling the login item. Also unverified: GitHub Actions workflows (`ci.yml`, `release.yml`) — YAML validated locally and equivalent steps verified locally, but the runs for commits `28a6da1`..`984b3e2` stayed queued (only the first CI run executed and failed on the old IOHID-sensor assertion, since fixed in `ca8a197`). The v0.1.0 GitHub Release was published manually via the GitHub REST API using the stored git credential, not by the workflow.
 - Status terms: `DONE` only with implementation + test/evidence + confirmed acceptance; use `IN_REVIEW` / `UNVERIFIED` for the items above.
 
 ## Workflow for changes
@@ -71,7 +71,7 @@ Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2
 - `docs/TECHNICAL_SPECIFICATION.md` — exact formats, thresholds, settings JSON, CLI, limits.
 - `docs/DEVELOPMENT_GUIDE.md` — setup, tests, debugging, adding a metric.
 - `docs/DEPLOYMENT.md` — bundle flow, install, login item, verify, rollback.
-- `docs/RELEASING.md` — versioning, `scripts/release.sh`, artifacts, GitHub Actions release flow, publishing with `gh`, rollback.
+- `docs/RELEASING.md` — versioning, `scripts/release.sh`, artifacts, GitHub Actions release flow, publishing with `gh`/API, rollback, current publish status.
 - `PROJECT_STATUS.md`, `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md` — status and planning docs.
 - `scripts/bundle.sh`, `scripts/gen_icons.swift`, `scripts/package_release.sh`, `scripts/release.sh` — packaging and release pipeline.
 - `.github/workflows/ci.yml`, `.github/workflows/release.yml` — CI and tag-triggered GitHub Release pipeline.

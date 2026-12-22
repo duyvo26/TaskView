@@ -12,7 +12,7 @@ TaskView 0.1.0 là ứng dụng macOS menu bar system monitor tinh gọn, viết
 
 ## Tải về & Cài đặt (người dùng cuối)
 
-GitHub Releases: https://github.com/duyvo26/TaskView/releases/latest (cập nhật URL nếu owner/tên repo khác). Mỗi bản phát hành gồm:
+GitHub Releases: https://github.com/duyvo26/TaskView/releases/latest (repo công khai `duyvo26/TaskView`). Bản `v0.1.0` đã được phát hành với các asset sau:
 
 | Asset | Dùng để |
 |---|---|
@@ -213,7 +213,7 @@ bash scripts/release.sh
 git push origin main && git push origin vX.Y.Z
 ```
 
-Chưa có remote GitHub/`gh` chưa đăng nhập: xem mục 2 của [docs/RELEASING.md](./docs/RELEASING.md) để tạo repo và push lần đầu.
+Repo GitHub: https://github.com/duyvo26/TaskView (remote `origin` đã cấu hình, nhánh `main` và tag `v0.1.0` đã push; release `v0.1.0` đã publish). Trạng thái workflow GitHub Actions và cách publish thủ công: xem [docs/RELEASING.md](./docs/RELEASING.md).
 
 Chi tiết quy trình, xác minh và rollback: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 

@@ -14,6 +14,16 @@ Mọi thay đổi đáng chú ý của TaskView được ghi tại đây. Địn
 
 - Popover/settings footer and settings subtitle now format version/author from `CARGO_PKG_VERSION` instead of hard-coded `0.1.0`.
 
+### Fixed
+
+- Sampler unit tests no longer require IOHID temperature sensors (absent on GitHub Actions macOS runners) and wait for frames with a timeout instead of fixed sleeps, removing CI flakiness.
+- `scripts/gen_icons.swift` now normalizes Quartz PDF timestamps and trailer `/ID`, so regenerated icon PDFs are byte-identical and `bundle.sh` leaves the git working tree clean.
+- README/Gatekeeper instructions for the ad-hoc signed release now cover right-click Open, System Settings → Privacy & Security → Open Anyway, and `xattr -dr com.apple.quarantine`.
+
+### Release
+
+- v0.1.0 published on GitHub Releases (https://github.com/duyvo26/TaskView/releases/tag/v0.1.0) with `TaskView-0.1.0-macOS-arm64.zip`, `TaskView-0.1.0-macOS-arm64.dmg`, `SHA256SUMS.txt`; download + checksum + codesign verified from the public URLs.
+
 ## [0.1.0] - 2026-12-23
 
 Phiên bản đầu tiên. Tác giả: duyvo26.

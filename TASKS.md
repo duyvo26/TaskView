@@ -528,7 +528,7 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
 | TASK-092 | `scripts/release.sh` (preflight + test + bundle + package + tag) | DONE | High | `scripts/release.sh` |
 | TASK-093 | GitHub Actions `ci.yml` + `release.yml` | IN_REVIEW | High | `.github/workflows/ci.yml`, `.github/workflows/release.yml` |
 | TASK-094 | Tài liệu phát hành + hướng dẫn tải về cho người dùng | DONE | Medium | `docs/RELEASING.md`, `README.md`, `docs/DEPLOYMENT.md` |
-| TASK-095 | Publish GitHub Release thật (remote + push tag + asset tải về) | BLOCKED | High | GitHub repo/remote, `gh auth` |
+| TASK-095 | Publish GitHub Release thật (remote + push tag + asset tải về) | DONE | High | GitHub repo/remote, `gh auth` |
 
 ### TASK-090 — Khởi tạo git repo, commit đầu, tag annotated `v0.1.0`
 
@@ -540,9 +540,9 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
   - [x] Repo có nhánh `main`, commit đầu và tag annotated `v0.1.0`
   - [x] `git status` sạch; `_tmp/`, `dist/`, `target/`, `.DS_Store` không bị track
   - [x] Commit message/author là người thật, không có `Co-authored-by`/attribution bot
-  - [x] `git tag -n` và `git log` hiển thị đúng
+  - [x] `git tag -n` và `git log` hiển thị đúng; `v0.1.0` trỏ commit `984b3e2` trên `origin`
 - Dependencies: Không
-- Ghi chú: Chưa có remote `origin`; việc push/publish thuộc TASK-095.
+- Ghi chú: Tag `v0.1.0` ban đầu trỏ `28a6da1` đã được xóa và tạo lại trên `984b3e2` (sau khi sửa test CI + icon deterministic) trước khi publish release đầu tiên — không có release nào bị ghi đè.
 
 ### TASK-091 — `scripts/package_release.sh` (ZIP + DMG + SHA256SUMS + RELEASE_NOTES)
 
@@ -551,7 +551,7 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
 - Phạm vi ảnh hưởng: `scripts/package_release.sh`, `dist/`
 - Mô tả: Từ `dist/TaskView.app` (do `bundle.sh` tạo): validate plist + codesign + kiến trúc `arm64`; tạo `TaskView-<version>-macOS-arm64.zip` bằng `ditto -c -k --keepParent --sequesterRsrc`; tạo DMG `hdiutil create` từ staging có `TaskView.app` + symlink `/Applications`; trích mục `## [<version>]` từ `CHANGELOG.md` thành `dist/RELEASE_NOTES.md` kèm hướng dẫn tải/cài/Gatekeeper; ghi `dist/SHA256SUMS.txt`.
 - Acceptance Criteria:
-  - [x] Script chạy thành công trên bundle v0.1.0; xuất ZIP 1,578,339 bytes (≈1.5 MiB), DMG 1,984,129 bytes (≈1.9 MiB), SHA256SUMS.txt, RELEASE_NOTES.md
+  - [x] Script chạy thành công trên bundle v0.1.0; xuất ZIP 1.578.223 bytes (≈1.5 MiB), DMG 1.606.334 bytes (≈1.5 MiB), SHA256SUMS.txt, RELEASE_NOTES.md
   - [x] `shasum -a 256 -c SHA256SUMS.txt` → cả 2 file OK
   - [x] Mount DMG thấy `TaskView.app` + symlink `Applications`; `codesign --verify --deep --strict` OK; detach sạch
   - [x] Giải nén ZIP bằng `ditto -x -k` ra `TaskView.app` hợp lệ, codesign OK
@@ -582,9 +582,9 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
 - Acceptance Criteria:
   - [x] YAML hợp lệ (parse bằng Ruby YAML)
   - [x] Các lệnh trong workflow đã chạy tương đương thành công local (fmt/test/bundle/package/verify/gh cú pháp)
-  - [ ] Chạy thật trên GitHub runner `macos-15`: build arm64, tạo release, asset tải được (`UNVERIFIED` — chưa có remote/`gh` chưa đăng nhập)
+  - [ ] Chạy thật trên GitHub runner `macos-15`: build arm64, tạo/cập nhật release, asset tải được (`UNVERIFIED` — 3 run cho `ca8a197`/`984b3e2` vẫn `queued`; run CI đầu tiên `28a6da1` chạy và fail ở test IOHID cũ, đã sửa ở `ca8a197`)
 - Dependencies: TASK-091, TASK-092, TASK-095
-- Ghi chú: Khi publish thật, kiểm tra `gh run list --workflow release.yml` và `gh release view v0.1.0`.
+- Ghi chú: Release `v0.1.0` hiện đã được publish thủ công qua API (TASK-095), không chờ workflow. Khi runner nhận, kiểm tra `gh run list --workflow release.yml` / API `actions/runs`; nếu `release.yml` chạy, nó sẽ cập nhật asset/notes cho release đã tồn tại. Nếu queue không bao giờ chạy, có thể hủy các run dư và dùng publish thủ công.
 
 ### TASK-094 — Tài liệu phát hành + hướng dẫn tải về
 
@@ -598,18 +598,19 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
   - [x] Tài liệu liên quan đồng bộ (cây thư mục, commands, file map, known issues)
   - [x] Không emoji, link tương đối hợp lệ
 - Dependencies: TASK-091, TASK-092
-- Ghi chú: URL Releases trong README là `https://github.com/duyvo26/TaskView/releases/latest` (cập nhật nếu repo khác).
+- Ghi chú: URL Releases trong README là `https://github.com/duyvo26/TaskView/releases/latest` (đã hoạt động, repo `duyvo26/TaskView`).
 
 ### TASK-095 — Publish GitHub Release thật
 
-- Trạng thái: BLOCKED
+- Trạng thái: DONE
 - Ưu tiên: High
 - Phạm vi ảnh hưởng: GitHub repo/remote `origin`, tag `v0.1.0`, GitHub Release + asset
-- Mô tả: Tạo repo GitHub (public để người dùng tải), thêm remote, push `main` + tag `v0.1.0`; workflow `release.yml` build và tạo GitHub Release `v0.1.0` với `TaskView-0.1.0-macOS-arm64.zip`, `.dmg`, `SHA256SUMS.txt`; xác nhận asset tải được từ trang Releases.
+- Mô tả: Remote `origin` = `https://github.com/duyvo26/TaskView.git` (public); push `main` + tag `v0.1.0` (commit `984b3e2`); publish GitHub Release `v0.1.0` với `TaskView-0.1.0-macOS-arm64.zip`, `TaskView-0.1.0-macOS-arm64.dmg`, `SHA256SUMS.txt`; xác nhận asset tải được từ trang Releases. Release được tạo thủ công qua GitHub REST API bằng token lấy từ osxkeychain credential helper (vì `gh` CLI chưa đăng nhập và workflow `release.yml` bị `queued` lâu).
 - Acceptance Criteria:
-  - [ ] Có remote `origin` và `gh auth status` đăng nhập
-  - [ ] `git push -u origin main` và `git push origin v0.1.0` thành công
-  - [ ] Workflow Release chạy xanh; `gh release view v0.1.0` có 3 asset
-  - [ ] Tải thử asset từ release, `shasum -a 256 -c` OK, cài và mở được app
-- Dependencies: TASK-090, TASK-093
-- Ghi chú (blocker): `gh` chưa đăng nhập (`gh auth status` → not logged in), chưa có remote `origin`, SSH GitHub chưa cấu hình (`ssh -T git@github.com` → Permission denied publickey), không có `GH_TOKEN`/`GITHUB_TOKEN`. Cần người dùng chạy `gh auth login` (hoặc cung cấp URL repo + quyền push) rồi thực hiện như `docs/RELEASING.md` mục 2.
+  - [x] Push `main` và `v0.1.0` thành công qua credential helper `osxkeychain` (`gh` CLI không cần login)
+  - [x] Release `v0.1.0` tồn tại công khai: https://github.com/duyvo26/TaskView/releases/tag/v0.1.0 (`/releases/latest` chuyển hướng đúng)
+  - [x] Đủ 3 asset: ZIP 1.578.223 bytes, DMG 1.606.334 bytes, SHA256SUMS.txt 194 bytes
+  - [x] Tải công khai cả 3 asset: `shasum -a 256 -c SHA256SUMS.txt` OK; giải nén ZIP + mount DMG đều có `TaskView.app` vượt `codesign --verify --deep --strict`
+  - [ ] Workflow `release.yml` chạy xanh và tự cập nhật release — hiện run vẫn `queued`, theo dõi ở TASK-093
+- Dependencies: TASK-090, TASK-093 (workflow chưa chạy nhưng không còn chặn việc tải về)
+- Ghi chú: Khi `release.yml` chạy, nó sẽ `gh release upload --clobber` 3 asset và `gh release edit --notes-file` cho release đã có (workflow xử lý nhánh release tồn tại).

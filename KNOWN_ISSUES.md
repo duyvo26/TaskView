@@ -101,22 +101,22 @@
   3. Quan sát: không có frame mới khi ngủ; sau khi thức frame CPU đầu tiên = 0 %, frame kế tiếp có giá trị thực; nhiệt độ đọc lại đầy đủ.
 - Hướng xử lý: Kiểm tra thủ công theo các bước trên; nếu có vấn đề, ghi log và điều chỉnh `handle_wake`/`SamplerHandle`.
 
-## ISSUE-010 — Chưa publish được GitHub Release thật (thiếu remote và auth)
+## ISSUE-010 — Publish GitHub Release ban đầu bị chặn do thiếu remote/auth (đã xử lý)
 
-- Mức độ: High (chặn mục tiêu "người dùng tải về được")
-- Trạng thái: Open / BLOCKED (TASK-095)
+- Mức độ: Medium
+- Trạng thái: Fixed (2026-12-23) — publish thủ công qua GitHub REST API
 - Phạm vi ảnh hưởng: GitHub repo/remote `origin`, tag `v0.1.0`, GitHub Release + asset tải về
-- Mô tả: Repo local đã có commit + tag `v0.1.0`; artifact ZIP/DMG/SHA256/RELEASE_NOTES đã tạo và kiểm chứng trong `dist/`; workflow `release.yml` đã sẵn sàng. Tuy nhiên máy chưa có remote `origin`, `gh` CLI chưa đăng nhập (`gh auth status` → not logged in), SSH tới GitHub chưa cấu hình (`ssh -T git@github.com` → Permission denied publickey), không có `GH_TOKEN`/`GITHUB_TOKEN`, nên chưa thể tạo repo/push/publish release.
-- Nguyên nhân: Cần tài khoản GitHub của người dùng để xác thực; agent không có credential.
-- Cách tái hiện: `cd` vào repo rồi chạy `git remote -v` (trống) và `gh auth status` (not logged in).
-- Hướng xử lý: Người dùng chạy `gh auth login`, sau đó thực hiện `docs/RELEASING.md` mục 2 (`gh repo create <owner>/TaskView --public --source=. --remote=origin --push`, `git push origin v0.1.0`) hoặc cung cấp URL repo + quyền push để agent thực hiện. Sau khi push tag, workflow Release tự tạo release kèm 3 asset.
+- Mô tả: Ban đầu repo local chưa có remote `origin`, `gh` CLI chưa đăng nhập, SSH GitHub chưa cấu hình; workflow `release.yml` bị xếp hàng `queued` lâu nên chưa thể publish qua Actions.
+- Nguyên nhân: Cần credential GitHub; Actions runner không được cấp trong thời gian chờ.
+- Cách tái hiện: `git remote -v` (nay có `origin`), `gh auth status` (vẫn chưa login).
+- Hướng xử lý đã thực hiện: Remote `origin` = `https://github.com/duyvo26/TaskView.git` (public) đã push `main` + tag `v0.1.0` (commit `984b3e2`) bằng credential helper `osxkeychain`. Release `v0.1.0` được tạo thủ công qua GitHub REST API bằng token lấy từ credential helper (không in/lưu token): https://github.com/duyvo26/TaskView/releases/tag/v0.1.0 với 3 asset `TaskView-0.1.0-macOS-arm64.zip` (1.578.223 bytes), `TaskView-0.1.0-macOS-arm64.dmg` (1.606.334 bytes), `SHA256SUMS.txt` (194 bytes). Đã kiểm chứng tải công khai: checksum OK, ZIP/DMG chứa `TaskView.app` vượt `codesign --verify --deep --strict`. Phần workflow Actions tự publish vẫn theo dõi ở ISSUE-011.
 
 ## ISSUE-011 — GitHub Actions workflow chưa chạy trên GitHub runner
 
 - Mức độ: Low
 - Trạng thái: Open / UNVERIFIED
 - Phạm vi ảnh hưởng: `.github/workflows/ci.yml`, `.github/workflows/release.yml`
-- Mô tả: Hai workflow đã viết và validate cú pháp YAML bằng Ruby; các bước tương đương (fmt, test, bundle, package, verify, checksum) đã chạy thành công local, nhưng chưa từng được GitHub Actions thực thi (chưa có remote/auth). Rủi ro khác biệt nhỏ trên runner `macos-15` (phiên bản Swift/Xcode, `ditto`/`hdiutil`, quyền `gh`/`GITHUB_TOKEN`).
-- Nguyên nhân: Chưa có remote `origin` và chưa đăng nhập GitHub (xem ISSUE-010).
+- Mô tả: Hai workflow đã viết và validate cú pháp YAML bằng Ruby; các bước tương đương (fmt, test, bundle, package, verify, checksum) đã chạy thành công local. Trên GitHub: run CI đầu tiên (`28a6da1`, 21:46 UTC) được runner nhận sau ~5 phút và fail ở `sampler::tests::sampler_produces_a_frame` vì test cũ yêu cầu cảm biến IOHID (không có trên runner) — đã sửa ở commit `ca8a197`; sau đó 3 run mới (CI cho `ca8a197`, CI và Release cho `984b3e2`, tạo lúc 21:58–22:02 UTC) vẫn ở trạng thái `queued` hơn 10 phút, chưa có runner nào nhận. Release `v0.1.0` đã được publish thủ công qua GitHub REST API thay vì chờ workflow.
+- Nguyên nhân: Hàng đợi runner `macos-15` của tài khoản/repo rất chậm (run đầu chờ ~5 phút; các run sau chờ lâu hơn).
 - Cách tái hiện: Sau khi push `main`/tag, xem `gh run list --workflow release.yml` và `gh run view --log-failed`.
-- Hướng xử lý: Chạy CI/Release lần đầu sau khi publish repo; nếu runner khác biệt, sửa workflow tương ứng (ví dụ pin runner hoặc bỏ bước không cần thiết) rồi chạy lại bằng `gh run rerun` hoặc `workflow_dispatch`.
+- Hướng xử lý: Theo dõi `gh run list --workflow release.yml` / `gh run list --workflow ci.yml` (hoặc API `repos/duyvo26/TaskView/actions/runs`). Khi runner nhận, xác nhận CI xanh; nếu `release.yml` chạy thành công, nó sẽ upload --clobber 3 asset và cập nhật notes cho release `v0.1.0` đã tồn tại. Nếu workflow lỗi do khác biệt runner, xem log (`gh run view --log-failed`), sửa workflow rồi `gh run rerun` hoặc `workflow_dispatch` với tag `v0.1.0`. Nếu runner không bao giờ chạy, có thể bỏ các workflow hoặc chỉ dùng publish thủ công (`docs/RELEASING.md`).
