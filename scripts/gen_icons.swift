@@ -146,6 +146,60 @@ func writePDF(url: URL, draw: (CGContext) -> Void) {
 
     ctx.endPDFPage()
     ctx.closePDF()
+    normalize_pdf_dates(url)
+}
+
+// Quartz always embeds the current time in /CreationDate and /ModDate. Rewriting
+// the 14-digit timestamp in place (same byte length, so PDF xref offsets stay
+// valid) makes regenerated glyphs byte-identical across builds, keeping the git
+// working tree clean after `bundle.sh`.
+func normalize_pdf_dates(_ url: URL) {
+    guard var bytes = try? [UInt8](Data(contentsOf: url)) else {
+        fail("cannot read back PDF \(url.lastPathComponent)")
+    }
+    let stamp = Array("20260101000000".utf8)
+    var i = 0
+    while i + 16 <= bytes.count {
+        if bytes[i] == 0x44 && bytes[i + 1] == 0x3A { // "D:"
+            var is_digits = true
+            for k in 0..<14 where bytes[i + 2 + k] < 0x30 || bytes[i + 2 + k] > 0x39 {
+                is_digits = false
+                break
+            }
+            if is_digits {
+                for k in 0..<14 { bytes[i + 2 + k] = stamp[k] }
+                i += 16
+                continue
+            }
+        }
+        i += 1
+    }
+
+    // Quartz also derives a random trailer /ID from the document; zeroing the
+    // hex digits keeps the same byte length and a valid cross-reference table.
+    let marker = Array("/ID [".utf8)
+    var j = 0
+    while j + marker.count <= bytes.count {
+        if bytes[j] == marker[0] && Array(bytes[j..<(j + marker.count)]) == marker {
+            var k = j + marker.count
+            let limit = min(bytes.count, k + 128)
+            while k < limit && bytes[k] != 0x5D { // ']'
+                let b = bytes[k]
+                let is_hex = (b >= 0x30 && b <= 0x39) || (b >= 0x41 && b <= 0x46) || (b >= 0x61 && b <= 0x66)
+                if is_hex { bytes[k] = 0x30 } // '0'
+                k += 1
+            }
+            j = k
+            continue
+        }
+        j += 1
+    }
+
+    do {
+        try Data(bytes).write(to: url, options: .atomic)
+    } catch {
+        fail("cannot normalize PDF dates in \(url.lastPathComponent): \(error)")
+    }
 }
 
 // MARK: - App icon (1024x1024)
