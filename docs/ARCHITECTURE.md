@@ -153,5 +153,9 @@ Popover và Settings được tạo trên main thread. Settings window chỉ t�
 | `src/app/ui.rs` | Helper xây dựng AppKit. |
 | `src/app/panels.rs` | PopoverUi và SettingsUi. |
 | `src/app/launch.rs` | `SMAppService` wrapper. |
+| `scripts/package_release.sh` | Đóng gói ZIP, DMG, SHA256SUMS.txt, RELEASE_NOTES.md từ `dist/TaskView.app`. |
+| `scripts/release.sh` | Quy trình release local: preflight, fmt, test, bundle, package, annotated tag `v<version>`. |
+| `.github/workflows/ci.yml`, `.github/workflows/release.yml` | CI (fmt/test/bundle/package) và phát hành GitHub Release khi push tag `v*` hoặc `workflow_dispatch`. |
+| `docs/RELEASING.md` | Hướng dẫn phát hành, publish bằng `gh`, rollback, xử lý sự cố. |
 
-Xem thêm: [TECHNICAL_SPECIFICATION.md](./TECHNICAL_SPECIFICATION.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [DEPLOYMENT.md](./DEPLOYMENT.md).
+Xem thêm: [TECHNICAL_SPECIFICATION.md](./TECHNICAL_SPECIFICATION.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [RELEASING.md](./RELEASING.md).

@@ -34,11 +34,13 @@
 
 ## Phase 3 — Phân phối và tương thích
 
-- Ký Developer ID + notarization (hiện chỉ ký ad-hoc, chưa sẵn sàng App Store).
+- Publish GitHub Release thật (ưu tiên ngay): tạo repo/remote, push `main` + tag `v0.1.0` để `.github/workflows/release.yml` build và đính kèm ZIP/DMG/checksums cho người dùng tải (TASK-095, đang `BLOCKED` chờ `gh auth login`/remote).
+- Ký Developer ID + notarization (hiện chỉ ký ad-hoc, người dùng phải vượt Gatekeeper lần đầu; chưa sẵn sàng App Store).
 - Kiểm chứng trên macOS 13–15 và Intel Mac (hiện chỉ `LSMinimumSystemVersion 13.0` được khai báo; Intel dự kiến `p_cores = 0`, chỉ hiển thị tổng số core).
 - Bản địa hóa en/vi (hiện UI tiếng Việt, nhãn kỹ thuật tiếng Anh).
 - LaunchAgent fallback cho bản dev binary (SMAppService hiện chỉ hoạt động từ `.app` bundle).
-- Quy trình release có kiểm chứng tự động (tests + bundle verify + codesign verify).
+
+Đã chuẩn bị trong Phase 3 (local, có kiểm chứng): `scripts/package_release.sh` (ZIP/DMG/SHA256/release notes), `scripts/release.sh`, `.github/workflows/ci.yml` + `release.yml`, `docs/RELEASING.md`; packaging local + checksum + mount DMG + chữ ký đã kiểm chứng, workflow YAML đã validate nhưng chưa chạy trên GitHub runner.
 
 ## Phụ thuộc và điều kiện hoàn thành
 

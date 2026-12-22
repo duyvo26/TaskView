@@ -161,5 +161,22 @@ Các hành vi dưới đây được xác nhận bằng mã nguồn nhưng chưa
 - Nếu di chuyển `.app` sau khi đã bật login item, có thể phải tắt rồi bật lại (UNVERIFIED).
 - File cấu hình nằm tại `~/Library/Application Support/TaskView/settings.json`; nếu file bị xóa, app dùng giá trị mặc định.
 
+## 8. Phát hành artifact cho người dùng (GitHub Releases)
+
+Sau khi bundle (hoặc tự động qua `bash scripts/release.sh`), tạo gói phân phối:
+
+```bash
+bash scripts/package_release.sh
+# dist/TaskView-0.1.0-macOS-arm64.zip   (TaskView.app, nén bằng ditto)
+# dist/TaskView-0.1.0-macOS-arm64.dmg   (volume TaskView 0.1.0 + symlink Applications)
+# dist/SHA256SUMS.txt                   (SHA-256 của zip + dmg)
+# dist/RELEASE_NOTES.md                 (mục CHANGELOG + hướng dẫn tải/cài)
+```
+
+- Kiểm tra local: `(cd dist && shasum -a 256 -c SHA256SUMS.txt)`; mount DMG để chắc chắn có `TaskView.app` + symlink `Applications` và `codesign --verify --deep --strict` app bên trong; giải nén ZIP bằng `ditto -x -k` và verify chữ ký.
+- Publish: push `main` + tag `v0.1.0` → workflow `.github/workflows/release.yml` (runner `macos-15`, arm64) build lại artifact, verify và tạo GitHub Release kèm 3 asset; hoặc thủ công `gh release create ... --notes-file dist/RELEASE_NOTES.md` (xem `docs/RELEASING.md` mục 3–4).
+- Người dùng tải DMG/ZIP từ trang Releases, kiểm tra checksum, kéo app vào `/Applications`; bản ký ad-hoc có thể bị Gatekeeper gắn quarantine khi tải qua trình duyệt — hướng dẫn vượt trong `RELEASE_NOTES.md` / mục 7.
+- Hiện máy chưa có remote `origin` và `gh` chưa đăng nhập nên bước publish thật đang chờ (`KNOWN_ISSUES.md` ISSUE-010); xem `docs/RELEASING.md` mục 2.
+
 ---
-Xem thêm: [TECHNICAL_SPECIFICATION.md](./TECHNICAL_SPECIFICATION.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [README.md](../README.md).
+Xem thêm: [TECHNICAL_SPECIFICATION.md](./TECHNICAL_SPECIFICATION.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [RELEASING.md](./RELEASING.md), [README.md](../README.md).

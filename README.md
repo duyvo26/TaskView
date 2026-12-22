@@ -10,6 +10,22 @@ TaskView 0.1.0 là ứng dụng macOS menu bar system monitor tinh gọn, viết
 | Bundle ID | `com.duyvo26.taskview` |
 | Nền tảng đã test | macOS 26.7.3, Apple A18 Pro (MacBook Neo), Apple Silicon |
 
+## Tải về & Cài đặt (người dùng cuối)
+
+GitHub Releases: https://github.com/duyvo26/TaskView/releases/latest (cập nhật URL nếu owner/tên repo khác). Mỗi bản phát hành gồm:
+
+| Asset | Dùng để |
+|---|---|
+| `TaskView-<version>-macOS-arm64.dmg` | Mở DMG, kéo `TaskView.app` vào `Applications` (khuyên dùng) |
+| `TaskView-<version>-macOS-arm64.zip` | Giải nén rồi copy `TaskView.app` vào `Applications` |
+| `SHA256SUMS.txt` | Kiểm tra toàn vẹn: `shasum -a 256 -c SHA256SUMS.txt` |
+| `RELEASE_NOTES.md` | Ghi chú bản phát hành + hướng dẫn cài |
+
+1. Tải DMG (hoặc ZIP) và tùy chọn `SHA256SUMS.txt`; kiểm tra checksum nếu cần.
+2. Cài `TaskView.app` vào `/Applications` rồi mở. App chỉ nằm trên menu bar (không có icon trên Dock).
+3. Lần đầu mở bản ký ad-hoc (chưa notarize) có thể bị Gatekeeper chặn: chuột phải `TaskView.app` → **Open** → **Open**; hoặc **System Settings → Privacy & Security → Open Anyway**; hoặc Terminal: `xattr -dr com.apple.quarantine /Applications/TaskView.app`.
+
+
 ## 1. Tổng quan
 
 - **Menu bar**: mỗi tham số bật hiển thị icon riêng + giá trị, ví dụ `[cpu] CPU 42%  [ram] RAM 75%  [gpu] GPU 25%  [thermo] 65°C`; kiểu Gọn chỉ còn icon + số.
@@ -116,10 +132,16 @@ TaskView/
 │   ├── ARCHITECTURE.md           # module, data flow, threading, công thức
 │   ├── TECHNICAL_SPECIFICATION.md# đặc tả chi tiết tính năng, UI, CLI, JSON
 │   ├── DEVELOPMENT_GUIDE.md      # setup, test, debug, thêm metric
-│   └── DEPLOYMENT.md             # bundle, cài đặt, login item, rollback
+│   ├── DEPLOYMENT.md             # bundle, cài đặt, login item, rollback
+│   └── RELEASING.md              # quy trình phát hành GitHub Releases
+├── .github/workflows/
+│   ├── ci.yml                    # fmt + test + bundle/package trên macOS arm64
+│   └── release.yml               # push tag v* → build & tạo GitHub Release
 ├── scripts/
 │   ├── gen_icons.swift           # sinh 4 PDF icon + AppIcon-1024.png + AppIcon.icns
-│   └── bundle.sh                 # build & đóng gói dist/TaskView.app
+│   ├── bundle.sh                 # build & đóng gói dist/TaskView.app
+│   ├── package_release.sh        # ZIP + DMG + SHA256SUMS.txt + RELEASE_NOTES.md
+│   └── release.sh                # preflight + test + bundle + package + tag vX.Y.Z
 ├── assets/
 │   ├── icons/{cpu,ram,gpu,temp}.pdf
 │   ├── AppIcon-1024.png
@@ -179,8 +201,22 @@ Kết quả `--dump 2` thực tế trên máy test: CPU frame 1 = 0% (chưa có 
 4. **Kiểm tra**: `plutil -lint`, `codesign --verify --deep --strict`, mở app và xem menu bar.
 5. **Gỡ cài đặt**: thoát app (menu chuột phải → Thoát TaskView), tắt login item (`--login off`), xóa `/Applications/TaskView.app` và (tùy chọn) `~/Library/Application Support/TaskView/`.
 
+### Phát hành bản mới (GitHub Releases)
+
+Repo đã khởi tạo git (nhánh `main`, commit đầu, tag `v0.1.0`). Quy trình đầy đủ: [docs/RELEASING.md](./docs/RELEASING.md). Tóm tắt:
+
+```bash
+# 1) Tăng version trong Cargo.toml + scripts/bundle.sh, thêm mục ## [x.y.z] vào CHANGELOG.md, commit
+# 2) Kiểm tra, build bundle, đóng gói ZIP/DMG/checksums/release notes và tạo tag local
+bash scripts/release.sh
+# 3) Push lên GitHub → workflow Release (macos-15, arm64) tự build và đính kèm asset cho người dùng tải
+git push origin main && git push origin vX.Y.Z
+```
+
+Chưa có remote GitHub/`gh` chưa đăng nhập: xem mục 2 của [docs/RELEASING.md](./docs/RELEASING.md) để tạo repo và push lần đầu.
+
 Chi tiết quy trình, xác minh và rollback: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ---
 
-Xem thêm: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/TECHNICAL_SPECIFICATION.md](./docs/TECHNICAL_SPECIFICATION.md) · [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) · [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) · [CHANGELOG.md](./CHANGELOG.md) · [KNOWN_ISSUES.md](./KNOWN_ISSUES.md) · [AGENTS.md](./AGENTS.md)
+Xem thêm: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [docs/TECHNICAL_SPECIFICATION.md](./docs/TECHNICAL_SPECIFICATION.md) · [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) · [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) · [docs/RELEASING.md](./docs/RELEASING.md) · [CHANGELOG.md](./CHANGELOG.md) · [KNOWN_ISSUES.md](./KNOWN_ISSUES.md) · [AGENTS.md](./AGENTS.md)

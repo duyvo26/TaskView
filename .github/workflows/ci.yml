@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-bundle:
+    name: Test and bundle (macOS arm64)
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust (stable + rustfmt)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Cache cargo registry and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-ci-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Run unit tests
+        run: cargo test
+
+      - name: Build app bundle and release artifacts
+        run: |
+          set -euo pipefail
+          bash scripts/bundle.sh
+          bash scripts/package_release.sh
+          plutil -lint dist/TaskView.app/Contents/Info.plist
+          codesign --verify --deep --strict dist/TaskView.app
+          (cd dist && shasum -a 256 -c SHA256SUMS.txt)
+
+      - name: Upload CI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskview-ci-${{ github.sha }}
+          path: |
+            dist/TaskView-*-macOS-arm64.zip
+            dist/TaskView-*-macOS-arm64.dmg
+            dist/SHA256SUMS.txt
+            dist/RELEASE_NOTES.md
+          retention-days: 7

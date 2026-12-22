@@ -293,7 +293,7 @@ impl PopoverUi {
 
         // Footer: author credit + settings button.
         add_label(
-            "TaskView 0.1.0 · duyvo26",
+            &format!("TaskView {} · {}", crate::app::VERSION, crate::app::AUTHOR),
             &tiny_font,
             &tertiary,
             NSTextAlignment::Left,
@@ -525,7 +525,12 @@ impl SettingsUi {
             22.0,
         );
         add_label(
-            "Phiên bản 0.1.0 · Tác giả duyvo26",
+            format!(
+                "Phiên bản {} · Tác giả {}",
+                crate::app::VERSION,
+                crate::app::AUTHOR
+            )
+            .as_str(),
             &sub_font,
             &secondary,
             NSTextAlignment::Left,
@@ -704,7 +709,7 @@ impl SettingsUi {
 
         // Footer.
         add_label(
-            "TaskView 0.1.0 · duyvo26",
+            &format!("TaskView {} · {}", crate::app::VERSION, crate::app::AUTHOR),
             &sub_font,
             &tertiary,
             NSTextAlignment::Left,

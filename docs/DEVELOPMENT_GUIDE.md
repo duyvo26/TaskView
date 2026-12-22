@@ -22,6 +22,16 @@ open dist/TaskView.app                       # chạy bản .app
 - `scripts/bundle.sh` (4 bước): `[1/4]` sinh icon — compile `scripts/gen_icons.swift` vào `_tmp/gen_icons` rồi chạy để sinh `assets/icons/{cpu,ram,gpu,temp}.pdf` (18×18 pt), `assets/AppIcon-1024.png`, `assets/AppIcon.icns` (iconset trong `_tmp/iconset/` + `iconutil`); `[2/4]` `cargo build --release`; `[3/4]` tạo mới `dist/TaskView.app` (binary, `AppIcon.icns`, `Info.plist` với `LSUIElement=true`, `CFBundleIdentifier com.duyvo26.taskview`, `LSMinimumSystemVersion 13.0`, `NSHighResolutionCapable`, `CFBundleShortVersionString 0.1.0`, `NSHumanReadableCopyright "Copyright © 2026 duyvo26"`, `PkgInfo`, `plutil -lint`); `[4/4]` `codesign --force --deep --sign -` + `codesign --verify --deep --strict`.
 - `assets/` là output sinh tự động — không sửa tay; thay đổi thiết kế trong `scripts/gen_icons.swift` rồi chạy lại `bundle.sh`.
 
+### Đóng gói phát hành & release local
+
+```bash
+bash scripts/package_release.sh     # ZIP + DMG + SHA256SUMS.txt + RELEASE_NOTES.md trong dist/
+bash scripts/release.sh --dry-run   # xem trước quy trình release (không tạo tag)
+bash scripts/release.sh             # fmt + test + bundle + package + annotated tag v<version> (cần working tree sạch)
+```
+
+Quy trình publish GitHub Release (repo/remote, tag, Actions, `gh release create` thủ công) và rollback: [RELEASING.md](./RELEASING.md).
+
 ## 3. Kiểm thử & xác minh
 
 ### Unit test
@@ -55,6 +65,7 @@ dist/TaskView.app/Contents/MacOS/TaskView --dump 2
 dist/TaskView.app/Contents/MacOS/TaskView --login status
 plutil -lint dist/TaskView.app/Contents/Info.plist
 codesign --verify --deep --strict dist/TaskView.app
+(cd dist && shasum -a 256 -c SHA256SUMS.txt)          # sau khi chạy package_release.sh
 ```
 
 - `--dump`: frame 1 CPU 0.0% (chưa có baseline), frame 2 phản ánh tải thật; RAM/GPU/nhiệt độ phải ra giá trị hợp lý (xem bảng ở `docs/TECHNICAL_SPECIFICATION.md` mục 9).
@@ -132,4 +143,4 @@ Ràng buộc hiệu năng khi thêm metric: vẫn chỉ 1 background thread, kh�
 - [ ] Đo lại bộ nhớ/CPU nếu thay đổi sampler/UI.
 - [ ] Cập nhật tài liệu liên quan (`README.md`, `docs/*`, `PROJECT_STATUS.md`, `TASKS.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`) và đánh dấu `UNVERIFIED` cho phần chưa kiểm chứng.
 
-Xem thêm: [TECHNICAL_SPECIFICATION.md](./TECHNICAL_SPECIFICATION.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [README.md](../README.md).
+Xem thêm: [TECHNICAL_SPECIFICATION.md](./TECHNICAL_SPECIFICATION.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [RELEASING.md](./RELEASING.md), [README.md](../README.md).

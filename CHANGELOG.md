@@ -4,7 +4,15 @@ Mọi thay đổi đáng chú ý của TaskView được ghi tại đây. Địn
 
 ## [Unreleased]
 
-Chưa có thay đổi.
+### Added
+
+- Git repository initialized (`main` branch, initial commit, annotated tag `v0.1.0`).
+- Release pipeline: `scripts/package_release.sh` (ZIP, DMG with Applications symlink, `SHA256SUMS.txt`, `RELEASE_NOTES.md` extracted from CHANGELOG), `scripts/release.sh` (preflight + fmt + tests + bundle + package + tag, `--dry-run`), GitHub Actions `.github/workflows/ci.yml` and `.github/workflows/release.yml` (macos-15 arm64; tag `v*` or `workflow_dispatch` publishes the GitHub Release with assets).
+- Release documentation: `docs/RELEASING.md`, README section "Tải về & Cài đặt (người dùng cuối)", Gatekeeper guidance for the ad-hoc signed build.
+
+### Changed
+
+- Popover/settings footer and settings subtitle now format version/author from `CARGO_PKG_VERSION` instead of hard-coded `0.1.0`.
 
 ## [0.1.0] - 2026-12-23
 

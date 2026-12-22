@@ -4,7 +4,7 @@ Project-level instructions for AI agents and developers working on TaskView. Glo
 
 ## Scope
 
-TaskView is a native macOS menu-bar system monitor written in Rust (edition 2024, rust-version 1.85) using AppKit through `objc2`. No Electron, Tauri, WebView, async runtime, or shell-outs during sampling. Author: duyvo26. Bundle ID: `com.duyvo26.taskview`. Current version: 0.1.0. Not a git repository yet.
+TaskView is a native macOS menu-bar system monitor written in Rust (edition 2024, rust-version 1.85) using AppKit through `objc2`. No Electron, Tauri, WebView, async runtime, or shell-outs during sampling. Author: duyvo26. Bundle ID: `com.duyvo26.taskview`. Current version: 0.1.0. Git repository initialized on `main` (initial commit + annotated tag `v0.1.0`); GitHub remote/publishing still requires user authentication (`gh auth login` or a repo URL).
 
 Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2P+4E, 5-core GPU, 8 GB RAM, Rust 1.100.0, Xcode 27.3): 29 unit tests pass, `cargo fmt --check` clean, release binary ≈0.5 MB, idle memory 21–23 MB (`top`/`footprint`, 23→21 MB over the first minute), CPU ≈0.25% of one core at 1 s refresh with popover closed.
 
@@ -27,6 +27,8 @@ Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2
 - `open dist/TaskView.app` — launch the bundled app.
 - `dist/TaskView.app/Contents/MacOS/TaskView --dump 2` — print two sampled frames one second apart.
 - `dist/TaskView.app/Contents/MacOS/TaskView --login status|on|off` — view/enable/disable the login item (verified on the bundle; raw dev binary fails gracefully with exit 1).
+- `bash scripts/package_release.sh` — from `dist/TaskView.app` build `dist/TaskView-<version>-macOS-arm64.zip`, `.dmg`, `SHA256SUMS.txt`, `RELEASE_NOTES.md` (extracted from the CHANGELOG section).
+- `bash scripts/release.sh [--dry-run]` — clean-tree preflight, `cargo fmt --check`, `cargo test`, bundle, package, annotated tag `v<version>`. Pushing the tag runs `.github/workflows/release.yml` (macos-15 arm64) which publishes the GitHub Release; `ci.yml` runs on `main`/PRs.
 
 ## Coding conventions
 
@@ -50,16 +52,17 @@ Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2
 
 ## Verification status (keep docs honest)
 
-- Verified: `cargo test` (29 pass), `cargo fmt --check`, `--dump`, `--help`, `--version`, `--login on/off/status` on the bundle and graceful failure on the raw binary, bundle build + `plutil -lint` + ad-hoc `codesign --verify --deep --strict`, idle memory/CPU measurements, offscreen renders of popover and settings window in light/dark (temporary harness, removed; previews under `_tmp/`).
-- `UNVERIFIED` (report as such, do not mark `DONE`): real left-click popover on the menu bar, right-click menu actions, popover "Cài đặt…" button, clicking settings switches/popups, login switch toggled from the GUI, real menu bar visual appearance with tinted icons, real sleep/wake cycle, macOS 13–15 and Intel Macs, multi-display/notch edge cases, moving the `.app` after enabling the login item.
+- Verified: `cargo test` (29 pass), `cargo fmt --check`, `--dump`, `--help`, `--version`, `--login on/off/status` on the bundle and graceful failure on the raw binary, bundle build + `plutil -lint` + ad-hoc `codesign --verify --deep --strict`, idle memory/CPU measurements, offscreen renders of popover and settings window in light/dark (temporary harness, removed; previews under `_tmp/`), local release packaging (`scripts/package_release.sh`: ZIP/DMG mount + signature check + `shasum -a 256 -c`), annotated tag `v0.1.0`.
+- `UNVERIFIED` (report as such, do not mark `DONE`): real left-click popover on the menu bar, right-click menu actions, popover "Cài đặt…" button, clicking settings switches/popups, login switch toggled from the GUI, real menu bar visual appearance with tinted icons, real sleep/wake cycle, macOS 13–15 and Intel Macs, multi-display/notch edge cases, moving the `.app` after enabling the login item. Also unverified: GitHub Actions workflows (`ci.yml`, `release.yml`) have only been YAML-validated locally and never run on GitHub (no remote, `gh` not logged in); no real GitHub Release has been published yet.
 - Status terms: `DONE` only with implementation + test/evidence + confirmed acceptance; use `IN_REVIEW` / `UNVERIFIED` for the items above.
 
 ## Workflow for changes
 
 1. Inspect the relevant `src/` module and its tests; keep changes within the module boundary.
 2. Update affected docs: `README.md`, `docs/ARCHITECTURE.md`, `docs/TECHNICAL_SPECIFICATION.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/DEPLOYMENT.md`, and if status/version changes also `PROJECT_STATUS.md`, `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`.
-3. Run `cargo fmt`, `cargo test`, and `bash scripts/bundle.sh` when UI resources or runtime behaviour changed (do not run tests/builds unless the task requires verification).
-4. Do not `git init`, commit, push, or tag unless the user explicitly asks. Do not record secrets or SSH vault data here.
+3. Run `cargo fmt`, `cargo test`, and `bash scripts/bundle.sh` when UI resources or runtime behaviour changed (do not run tests/builds unless the task requires verification). For a release also run `bash scripts/release.sh` and follow `docs/RELEASING.md`.
+4. Git: repository is initialized on `main`. Use Conventional Commits (`<type>(<scope>): <summary>`), author/committer must be the human identity configured in git (`duyvo26`), and never add bot/AI attribution or `Co-authored-by` trailers (`no-bot-attribution`). Do not push, create remote tags, or publish GitHub Releases unless the user explicitly asks. Never commit secrets, `_tmp/`, `dist/`, or `target/`.
+5. Version bumps must stay in sync: `Cargo.toml` `version`, `scripts/bundle.sh` `VERSION`, and a `## [x.y.z] - YYYY-MM-DD` section in `CHANGELOG.md` (UI version/subtitle come from `CARGO_PKG_VERSION` at runtime).
 
 ## File map
 
@@ -68,5 +71,7 @@ Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2
 - `docs/TECHNICAL_SPECIFICATION.md` — exact formats, thresholds, settings JSON, CLI, limits.
 - `docs/DEVELOPMENT_GUIDE.md` — setup, tests, debugging, adding a metric.
 - `docs/DEPLOYMENT.md` — bundle flow, install, login item, verify, rollback.
+- `docs/RELEASING.md` — versioning, `scripts/release.sh`, artifacts, GitHub Actions release flow, publishing with `gh`, rollback.
 - `PROJECT_STATUS.md`, `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md` — status and planning docs.
-- `scripts/bundle.sh`, `scripts/gen_icons.swift` — packaging pipeline.
+- `scripts/bundle.sh`, `scripts/gen_icons.swift`, `scripts/package_release.sh`, `scripts/release.sh` — packaging and release pipeline.
+- `.github/workflows/ci.yml`, `.github/workflows/release.yml` — CI and tag-triggered GitHub Release pipeline.

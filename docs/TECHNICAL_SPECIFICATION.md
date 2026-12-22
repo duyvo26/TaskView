@@ -270,4 +270,16 @@ Các mục tiêu trên đều đạt trong điều kiện đo: `refresh_ms = 100
 | Khung test | Chỉ macOS 26.7.3 / Apple A18 Pro; macOS 13–15 và Intel là `UNVERIFIED`. |
 | Ký & phân phối | Ad-hoc signing; copy sang máy khác có thể cần right-click → Open; chưa notarized. |
 
-Xem thêm: [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [README.md](../README.md).
+## 16. Phát hành & phân phối
+
+- **Artifact** (sinh bởi `scripts/package_release.sh` từ `dist/TaskView.app`):
+  - `dist/TaskView-<version>-macOS-arm64.zip` — `TaskView.app` nén bằng `ditto -c -k --keepParent --sequesterRsrc` (giữ metadata + chữ ký).
+  - `dist/TaskView-<version>-macOS-arm64.dmg` — volume `TaskView <version>` chứa `TaskView.app` + symlink `Applications` (để kéo-thả), nén UDZO bằng `hdiutil create`.
+  - `dist/SHA256SUMS.txt` — SHA-256 của ZIP và DMG (`shasum -a 256 -c SHA256SUMS.txt`).
+  - `dist/RELEASE_NOTES.md` — mục `## [<version>]` trích từ `CHANGELOG.md` + hướng dẫn tải/cài/Gatekeeper.
+- **Release local**: `scripts/release.sh [--dry-run]` kiểm tra working tree sạch + version khớp (`Cargo.toml`, `scripts/bundle.sh`, `CHANGELOG.md`), chạy `cargo fmt --check`, `cargo test`, `scripts/bundle.sh`, `scripts/package_release.sh`, tạo annotated tag `v<version>` (không tự push/publish).
+- **CI/CD**: `.github/workflows/ci.yml` (push `main`/PR: fmt, test, bundle, package, verify, upload artifact) và `.github/workflows/release.yml` (push tag `v*` hoặc `workflow_dispatch` với input `tag`: validate tag khớp `v<version>`, test, bundle/package, verify plist/codesign/checksums, `gh release create` hoặc `upload --clobber` + `edit` notes bằng `GITHUB_TOKEN`, upload artifact backup). Runner `macos-15` (Apple Silicon/arm64; có Swift cho `gen_icons.swift`).
+- **Phân phối**: người dùng tải từ GitHub Releases. Bản phát hành ký ad-hoc, chưa notarize → có thể phải vượt Gatekeeper lần đầu (chuột phải → Open; System Settings → Privacy & Security → Open Anyway; hoặc `xattr -dr com.apple.quarantine /Applications/TaskView.app`).
+- **Trạng thái**: packaging local đã kiểm chứng; workflow YAML đã validate nhưng chưa chạy trên GitHub; chưa publish release thật do thiếu remote/`gh auth` (`KNOWN_ISSUES.md` ISSUE-010, ISSUE-011). Chi tiết quy trình: `docs/RELEASING.md`.
+
+Xem thêm: [ARCHITECTURE.md](./ARCHITECTURE.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [RELEASING.md](./RELEASING.md), [README.md](../README.md).

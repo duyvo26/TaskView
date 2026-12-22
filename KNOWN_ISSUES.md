@@ -83,10 +83,10 @@
 - Mức độ: Low
 - Trạng thái: Open
 - Phạm vi ảnh hưởng: Distribution
-- Mô tả: Bundle chỉ ad-hoc codesign (`codesign -s -`). Copy app có thể cần right-click → Open. Moving bundle sau khi enable login item có thể cần toggle off/on (UNVERIFIED).
-- Nguyên nhân: Chưa có Apple Developer ID certificate.
-- Cách tái hiện: Copy dist/TaskView.app sang máy khác, double-click → "cannot be opened because it is from an unidentified developer".
-- Hướng xử lý: Phase 3: Developer ID signing + notarization.
+- Mô tả: Bundle chỉ ad-hoc codesign (`codesign -s -`), chưa notarize. Khi người dùng tải ZIP/DMG từ GitHub Releases qua trình duyệt, macOS gắn cờ quarantine và Gatekeeper có thể chặn lần mở đầu tiên ("cannot be opened because the developer cannot be verified" / "Apple could not verify..."). Moving bundle sau khi enable login item có thể cần toggle off/on (UNVERIFIED).
+- Nguyên nhân: Chưa có Apple Developer ID certificate và notarization.
+- Cách tái hiện: Tải asset từ release trên trình duyệt, mở TaskView.app lần đầu.
+- Hướng xử lý: Hướng dẫn người dùng trong `dist/RELEASE_NOTES.md` (và `docs/RELEASING.md`, `README.md`): chuột phải `TaskView.app` → Open → Open; hoặc System Settings → Privacy & Security → Open Anyway; hoặc `xattr -dr com.apple.quarantine /Applications/TaskView.app`. Về lâu dài (Phase 3): Developer ID signing + notarization.
 
 ## ISSUE-009 — Sleep/wake runtime chưa kiểm chứng
 
@@ -100,3 +100,24 @@
   2. Cho máy ngủ (`pmset sleepnow` hoặc đóng nắp), đánh thức.
   3. Quan sát: không có frame mới khi ngủ; sau khi thức frame CPU đầu tiên = 0 %, frame kế tiếp có giá trị thực; nhiệt độ đọc lại đầy đủ.
 - Hướng xử lý: Kiểm tra thủ công theo các bước trên; nếu có vấn đề, ghi log và điều chỉnh `handle_wake`/`SamplerHandle`.
+
+## ISSUE-010 — Chưa publish được GitHub Release thật (thiếu remote và auth)
+
+- Mức độ: High (chặn mục tiêu "người dùng tải về được")
+- Trạng thái: Open / BLOCKED (TASK-095)
+- Phạm vi ảnh hưởng: GitHub repo/remote `origin`, tag `v0.1.0`, GitHub Release + asset tải về
+- Mô tả: Repo local đã có commit + tag `v0.1.0`; artifact ZIP/DMG/SHA256/RELEASE_NOTES đã tạo và kiểm chứng trong `dist/`; workflow `release.yml` đã sẵn sàng. Tuy nhiên máy chưa có remote `origin`, `gh` CLI chưa đăng nhập (`gh auth status` → not logged in), SSH tới GitHub chưa cấu hình (`ssh -T git@github.com` → Permission denied publickey), không có `GH_TOKEN`/`GITHUB_TOKEN`, nên chưa thể tạo repo/push/publish release.
+- Nguyên nhân: Cần tài khoản GitHub của người dùng để xác thực; agent không có credential.
+- Cách tái hiện: `cd` vào repo rồi chạy `git remote -v` (trống) và `gh auth status` (not logged in).
+- Hướng xử lý: Người dùng chạy `gh auth login`, sau đó thực hiện `docs/RELEASING.md` mục 2 (`gh repo create <owner>/TaskView --public --source=. --remote=origin --push`, `git push origin v0.1.0`) hoặc cung cấp URL repo + quyền push để agent thực hiện. Sau khi push tag, workflow Release tự tạo release kèm 3 asset.
+
+## ISSUE-011 — GitHub Actions workflow chưa chạy trên GitHub runner
+
+- Mức độ: Low
+- Trạng thái: Open / UNVERIFIED
+- Phạm vi ảnh hưởng: `.github/workflows/ci.yml`, `.github/workflows/release.yml`
+- Mô tả: Hai workflow đã viết và validate cú pháp YAML bằng Ruby; các bước tương đương (fmt, test, bundle, package, verify, checksum) đã chạy thành công local, nhưng chưa từng được GitHub Actions thực thi (chưa có remote/auth). Rủi ro khác biệt nhỏ trên runner `macos-15` (phiên bản Swift/Xcode, `ditto`/`hdiutil`, quyền `gh`/`GITHUB_TOKEN`).
+- Nguyên nhân: Chưa có remote `origin` và chưa đăng nhập GitHub (xem ISSUE-010).
+- Cách tái hiện: Sau khi push `main`/tag, xem `gh run list --workflow release.yml` và `gh run view --log-failed`.
+- Hướng xử lý: Chạy CI/Release lần đầu sau khi publish repo; nếu runner khác biệt, sửa workflow tương ứng (ví dụ pin runner hoặc bỏ bước không cần thiết) rồi chạy lại bằng `gh run rerun` hoặc `workflow_dispatch`.
+
