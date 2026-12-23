@@ -72,6 +72,7 @@ Verified baseline (macOS 26.7.3, MacBook Neo `Mac17,5`, Apple A18 Pro, 6 cores 2
 - `docs/DEVELOPMENT_GUIDE.md` — setup, tests, debugging, adding a metric.
 - `docs/DEPLOYMENT.md` — bundle flow, install, login item, verify, rollback.
 - `docs/RELEASING.md` — versioning, `scripts/release.sh`, artifacts, GitHub Actions release flow, publishing with `gh`/API, rollback, current publish status.
+- `docs/images/` — screenshots used in README, release notes and the introduction article (`taskview-hero.jpg`, `taskview-menubar.jpg`, `taskview-dashboard.jpg`); regenerate/tweak only when UI design changes.
 - `PROJECT_STATUS.md`, `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md` — status and planning docs.
 - `scripts/bundle.sh`, `scripts/gen_icons.swift`, `scripts/package_release.sh`, `scripts/release.sh` — packaging and release pipeline.
 - `.github/workflows/ci.yml`, `.github/workflows/release.yml` — CI and tag-triggered GitHub Release pipeline.

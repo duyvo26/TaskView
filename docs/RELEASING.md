@@ -32,7 +32,7 @@ Artifact đầu ra (trong `dist/`, đã gitignore nên không commit):
 | `TaskView-<version>-macOS-arm64.zip` | `TaskView.app` (ditto, giữ metadata + chữ ký) |
 | `TaskView-<version>-macOS-arm64.dmg` | Volume `TaskView <version>` chứa `TaskView.app` + symlink `Applications` để kéo-thả |
 | `SHA256SUMS.txt` | SHA-256 của ZIP và DMG (`shasum -a 256 -c SHA256SUMS.txt`) |
-| `RELEASE_NOTES.md` | Trích mục `## [<version>]` từ `CHANGELOG.md` + hướng dẫn tải/cài/Gatekeeper |
+| `RELEASE_NOTES.md` | Trích mục `## [<version>]` từ `CHANGELOG.md` + ảnh hero (`docs/images/taskview-hero.jpg` qua raw GitHub) + hướng dẫn tải/cài/Gatekeeper |
 
 ## 2. Trạng thái repo & thiết lập hiện tại
 

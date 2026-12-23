@@ -591,12 +591,13 @@ Trạng thái hợp lệ: `TODO`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `DONE`,
 
 - Trạng thái: DONE
 - Ưu tiên: Medium
-- Phạm vi ảnh hưởng: `docs/RELEASING.md`, `README.md`, `docs/DEPLOYMENT.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/TECHNICAL_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `AGENTS.md`
+- Phạm vi ảnh hưởng: `docs/RELEASING.md`, `README.md`, `docs/images/*`, `docs/DEPLOYMENT.md`, `docs/DEVELOPMENT_GUIDE.md`, `docs/TECHNICAL_SPECIFICATION.md`, `docs/ARCHITECTURE.md`, `AGENTS.md`
 - Mô tả: Hướng dẫn người dùng tải DMG/ZIP từ GitHub Releases, kiểm tra checksum, cài vào Applications, vượt Gatekeeper với bản ký ad-hoc; tài liệu quy trình release cho maintainer (version bump, CHANGELOG, `release.sh`, push tag, Actions, publish thủ công bằng `gh`, rollback, troubleshooting).
 - Acceptance Criteria:
   - [x] `docs/RELEASING.md` đầy đủ quy trình + lệnh copy-paste được + ghi rõ phần cần auth GitHub
   - [x] README có mục "Tải về & Cài đặt (người dùng cuối)"
   - [x] Tài liệu liên quan đồng bộ (cây thư mục, commands, file map, known issues)
+  - [x] Ảnh minh hoạ trong `docs/images/` (hero, minh hoạ menu bar, popover + Cài đặt), nhúng vào README và release notes (ảnh hero)
   - [x] Không emoji, link tương đối hợp lệ
 - Dependencies: TASK-091, TASK-092
 - Ghi chú: URL Releases trong README là `https://github.com/duyvo26/TaskView/releases/latest` (đã hoạt động, repo `duyvo26/TaskView`).

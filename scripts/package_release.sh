@@ -81,6 +81,8 @@ mv "$NOTES.tmp" "$NOTES"
 
 cat >> "$NOTES" <<EOF
 
+![TaskView ${VERSION}](https://raw.githubusercontent.com/duyvo26/TaskView/main/docs/images/taskview-hero.jpg)
+
 ---
 
 ## Tải về

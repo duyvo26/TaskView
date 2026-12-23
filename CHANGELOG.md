@@ -9,6 +9,7 @@ Mọi thay đổi đáng chú ý của TaskView được ghi tại đây. Địn
 - Git repository initialized (`main` branch, initial commit, annotated tag `v0.1.0`).
 - Release pipeline: `scripts/package_release.sh` (ZIP, DMG with Applications symlink, `SHA256SUMS.txt`, `RELEASE_NOTES.md` extracted from CHANGELOG), `scripts/release.sh` (preflight + fmt + tests + bundle + package + tag, `--dry-run`), GitHub Actions `.github/workflows/ci.yml` and `.github/workflows/release.yml` (macos-15 arm64; tag `v*` or `workflow_dispatch` publishes the GitHub Release with assets).
 - Release documentation: `docs/RELEASING.md`, README section "Tải về & Cài đặt (người dùng cuối)", Gatekeeper guidance for the ad-hoc signed build.
+- Interface screenshots in `docs/images/` (`taskview-hero.jpg`, `taskview-menubar.jpg`, `taskview-dashboard.jpg`) embedded in README and in release notes (hero image).
 
 ### Changed
 

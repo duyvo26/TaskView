@@ -157,5 +157,6 @@ Popover và Settings được tạo trên main thread. Settings window chỉ t�
 | `scripts/release.sh` | Quy trình release local: preflight, fmt, test, bundle, package, annotated tag `v<version>`. |
 | `.github/workflows/ci.yml`, `.github/workflows/release.yml` | CI (fmt/test/bundle/package) và phát hành GitHub Release khi push tag `v*` hoặc `workflow_dispatch`. |
 | `docs/RELEASING.md` | Hướng dẫn phát hành, publish bằng `gh`, rollback, xử lý sự cố. |
+| `docs/images/*.jpg` | Ảnh minh hoạ giao diện dùng cho README, release notes và bài giới thiệu (hero, menu bar, popover + Cài đặt). |
 
 Xem thêm: [TECHNICAL_SPECIFICATION.md](./TECHNICAL_SPECIFICATION.md), [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md), [DEPLOYMENT.md](./DEPLOYMENT.md), [RELEASING.md](./RELEASING.md).

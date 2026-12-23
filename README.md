@@ -10,6 +10,8 @@ TaskView 0.1.0 là ứng dụng macOS menu bar system monitor tinh gọn, viết
 | Bundle ID | `com.duyvo26.taskview` |
 | Nền tảng đã test | macOS 26.7.3, Apple A18 Pro (MacBook Neo), Apple Silicon |
 
+![TaskView 0.1.0 — theo dõi CPU, RAM, GPU và nhiệt độ trên menu bar macOS](./docs/images/taskview-hero.jpg)
+
 ## Tải về & Cài đặt (người dùng cuối)
 
 GitHub Releases: https://github.com/duyvo26/TaskView/releases/latest (repo công khai `duyvo26/TaskView`). Bản `v0.1.0` đã được phát hành với các asset sau:
@@ -37,6 +39,12 @@ GitHub Releases: https://github.com/duyvo26/TaskView/releases/latest (repo công
 - **Đóng gói tự động**: `scripts/bundle.sh` luôn sinh lại 4 icon menu bar (PDF), AppIcon 1024 px + `.icns` rồi build, tạo `dist/TaskView.app` và ký ad-hoc.
 
 Hiệu năng đo trên máy test (1 giây/làm mới, popover đóng): bộ nhớ 21–23 MB theo `top`/`footprint` (Activity Monitor), CPU trung bình khoảng 0.25% một core, binary release khoảng 0.5 MB. Chi tiết xem mục 6 và [docs/TECHNICAL_SPECIFICATION.md](./docs/TECHNICAL_SPECIFICATION.md).
+
+### Hình ảnh giao diện
+
+![Minh hoạ thanh trạng thái TaskView trên menu bar macOS](./docs/images/taskview-menubar.jpg)
+
+![Popover chi tiết và cửa sổ Cài đặt của TaskView](./docs/images/taskview-dashboard.jpg)
 
 ## 2. Yêu cầu hệ thống
 
@@ -129,6 +137,10 @@ TaskView/
 ├── README.md, AGENTS.md
 ├── PROJECT_STATUS.md, TASKS.md, ROADMAP.md, CHANGELOG.md, KNOWN_ISSUES.md
 ├── docs/
+│   ├── images/
+│   │   ├── taskview-hero.jpg      # ảnh hero (README, release notes, bài giới thiệu)
+│   │   ├── taskview-menubar.jpg   # minh hoạ tiêu đề menu bar
+│   │   └── taskview-dashboard.jpg # popover + cửa sổ Cài đặt
 │   ├── ARCHITECTURE.md           # module, data flow, threading, công thức
 │   ├── TECHNICAL_SPECIFICATION.md# đặc tả chi tiết tính năng, UI, CLI, JSON
 │   ├── DEVELOPMENT_GUIDE.md      # setup, test, debug, thêm metric

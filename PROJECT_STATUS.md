@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-Cập nhật lần cuối: 2026-12-23 05:21 +0700
+Cập nhật lần cuối: 2026-12-23 11:46 +0700
 
 ## Tổng quan
 
@@ -28,6 +28,7 @@ Các đường **tương tác GUI thực tế** (click trái mở popover, menu 
 | Chuẩn hoá tài liệu dự án | DONE | `README.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `TASKS.md`, `ROADMAP.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`, `docs/*.md`, `LICENSE`, `.editorconfig`, `rustfmt.toml`, `.gitignore` |
 | Git repo + commit đầu + tag `v0.1.0` | DONE | `git log --oneline`, `git tag -n`, `git status` sạch; commit không có attribution bot/AI |
 | Đóng gói phát hành local (ZIP, DMG, SHA256, release notes) | DONE | `scripts/package_release.sh`; `dist/TaskView-0.1.0-macOS-arm64.{zip,dmg}`, `dist/SHA256SUMS.txt` (`shasum -a 256 -c` OK), DMG mount + `codesign --verify` OK, ZIP giải nén + codesign OK, `dist/RELEASE_NOTES.md`; icon PDF sinh lại byte-identical |
+| Ảnh minh hoạ README + release notes | DONE | `docs/images/{taskview-hero,taskview-menubar,taskview-dashboard}.jpg` (1200×675 / 1200×360 / 1200×675); nhúng trong `README.md` (hero + mục "Hình ảnh giao diện") và đầu release notes; ảnh được publish kèm bài giới thiệu trên duyvo26.com |
 | Quy trình release local | DONE | `scripts/release.sh` (preflight → fmt → test → bundle → package → annotated tag) chạy thành công, worktree sạch sau khi chạy; `docs/RELEASING.md`, README mục "Tải về & Cài đặt" |
 | Publish GitHub Release `v0.1.0` + kiểm chứng tải về | DONE | https://github.com/duyvo26/TaskView/releases/tag/v0.1.0 — 3 asset; tải công khai + `shasum -a 256 -c` OK; ZIP/DMG codesign OK; `/releases/latest` chuyển hướng đúng; publish qua GitHub REST API (fallback vì Actions queue lâu và `gh` chưa login) |
 
